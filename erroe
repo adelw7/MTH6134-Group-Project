@@ -1,0 +1,92 @@
+a
+  newdata = new_data,
+  type = "response"
+)
+head(new_data)
+plot(
+  predicted_goals ~ opponent_rank,
+  data = subset(new_data, home == 0),
+  type = "l",
+  col = "blue",
+  lwd = 2,
+  ylim = range(new_data$predicted_goals),
+  xlab = "Opponent rank",
+  ylab = "Predicted expected goals",
+  main = "Expected Goals by Opponent Rank and Venue"
+)
+lines(
+  predicted_goals ~ opponent_rank,
+  data = subset(new_data, home == 1),
+  col = "red",
+  lwd = 2
+)
+
+legend(
+  "topleft",
+  legend = c("Away", "Home"),
+  col = c("blue", "red"),
+  lwd = 2
+)
+png("predicted_goals.png", width = 900, height = 600)
+
+plot(
+  predicted_goals ~ opponent_rank,
+  data = subset(new_data, home == 0),
+  type = "l",
+  col = "blue",
+  lwd = 2,
+  ylim = range(new_data$predicted_goals),
+  xlab = "Opponent rank",
+  ylab = "Predicted expected goals",
+  main = "Expected Goals by Opponent Rank and Venue"
+)
+
+lines(
+  predicted_goals ~ opponent_rank,
+  data = subset(new_data, home == 1),
+  col = "red",
+  lwd = 2
+)
+
+legend(
+  "topleft",
+  legend = c("Away", "Home"),
+  col = c("blue", "red"),
+  lwd = 2
+)
+
+dev.off()
+v
+summary(model_both)
+ls(pattern = "^model")
+AIC(model0, model_home, model_rank, model_both, model_interaction)
+model_comparison <- AIC(model0, model_home, model_rank, model_both, model_interaction)
+print(model_comparison)
+summary(model_both)
+cbind(Rate_Ratio = exp(coef(model_both)), Lower_95 = exp(confint.default(model_both)[,1]), Upper_95 = exp(confint.default(model_both)[,2]), P_Value = summary(model_both)$coefficients[,4])
+coefficient_table <- cbind(Rate_Ratio = exp(coef(model_both)), Lower_95 = exp(confint.default(model_both)[,1]), Upper_95 = exp(confint.default(model_both)[,2]), P_Value = summary(model_both)$coefficients[,4])
+print(coefficient_table)
+# Pearson dispersion
+sum(residuals(model_both, type = "pearson")^2) /
+  df.residual(model_both)
+
+# Residual deviance
+deviance(model_both)
+
+# Residual degrees of freedom
+df.residual(model_both)
+
+# Most influential observation
+which.max(cooks.distance(model_both))
+write.csv(
+  model_comparison,
+  "model_comparison.csv",
+  row.names = FALSE
+)
+
+write.csv(
+  coefficient_table,
+  "coefficient_results.csv",
+  row.names = FALSE
+)
+getwd()
