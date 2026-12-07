@@ -167,7 +167,7 @@ round(cbind(estimate = coef(m_below), confint(m_below)), 1)
 m_tobit <- survreg(Surv(minutes_played, minutes_played < max_minutes) ~
                      position + training_load,
                    data = players, dist = "gaussian")
-round(coef(m_tobit), 1)    # training load +144.6, GK +639.9
+round(coef(m_tobit), 1)    # training load +145.7, GK +640.6
 
 
 #### 8. Sensitivity: players are grouped within 24 clubs ####
