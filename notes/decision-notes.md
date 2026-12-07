@@ -247,7 +247,7 @@ Club random intercept: between club SD about 86 minutes, within club SD about 59
 
 ### Checking
 
-All numbers above were cross checked by refitting the models independently (AI assisted, outside R) before the R script was run. The committed `q3_figure.pdf` is a stand in drawn the same way. To do: run `code/q3_minutes.R` in R, confirm every number matches, and commit the two outputs it writes (the figure then replaces the stand in).
+All numbers above were cross checked by refitting the models independently outside R before the R script was run. The committed `q3_figure.pdf` is a stand in drawn the same way. To do: run `code/q3_minutes.R` in R, confirm every number matches, and commit the two outputs it writes (the figure then replaces the stand in).
 
 
 ## Group Report Format

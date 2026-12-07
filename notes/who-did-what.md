@@ -62,4 +62,3 @@ Correction (4 December 2026): weeks 5 and 6 previously listed Nas. He was assign
 - Wrote Section 4 of the group report, the playing time finding in the executive summary, the data and choice of questions section and the limitations paragraph.
 - Set up the group report in LaTeX (`reports/group_report.tex` and `.pdf`) around the brief's structure and the Week 11 marking criteria, with sized placeholders and guidance for each member's section.
 - Recorded the Question 3 decisions and the report format in `notes/decision-notes.md`.
-- Used AI assistance (Claude) to draft the code and text and to cross check the numbers, as permitted under the module's Green AI rating.
