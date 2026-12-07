@@ -232,7 +232,7 @@ Players injured this season did not play fewer minutes (means 2,605 against 2,52
 |---|---:|---:|
 | Selected model, all 620 players | +143.5 | +578.5 |
 | Without the 16 players on 3,960 minutes | +140.6 (93.2 to 188.0) | +452.2 (267.9 to 636.4) |
-| Censored (Tobit) regression, 3,960 as an upper limit | +144.6 | +639.9 |
+| Censored (Tobit) regression, 3,960 as an upper limit | +145.7 | +640.6 |
 | Random intercept for club (lmer) | +140.7 | +580.4 |
 
 Club random intercept: between club SD about 86 minutes, within club SD about 599. No estimate moved by more than 3 minutes.
@@ -247,14 +247,14 @@ Club random intercept: between club SD about 86 minutes, within club SD about 59
 
 ### Checking
 
-All numbers above were cross checked by refitting the models independently outside R before the R script was run. The committed `q3_figure.pdf` is a stand in drawn the same way. To do: run `code/q3_minutes.R` in R, confirm every number matches, and commit the two outputs it writes (the figure then replaces the stand in).
+Confirmed on 7 December 2026 by running `code/q3_minutes.R` in R 4.4.2. Every number matched the earlier independent cross check except the censored (Tobit) check, where R gives +145.7 for training load and +640.6 for goalkeepers (the cross check had +144.6 and +639.9). The table above, the script comments and the report now use the R values. `outputs/model_results/q3_results.txt` and `outputs/graphs/q3_figure.pdf` are the R outputs.
 
 
 ## Group Report Format
 
 **Date:** 4 December 2026
 
-The group report is written in LaTeX (`reports/group_report.tex`, compiled to `reports/group_report.pdf`), matching the layout of the module's own documents and the Week 11 example reports. It can be edited together on Overleaf.
+The group report is written in LaTeX (`reports/group_report.tex`, compiled on Overleaf), matching the layout of the module's own documents and the Week 11 example reports. It can be edited together on Overleaf.
 
 - Structure follows the brief: executive summary (three findings, at most half a page), data and choice of questions, one section per analysis (exploration, model written out in full, step by step selection and goodness of fit, results with 95% CIs, robustness), conclusions and limitations, then the R code appendix with the workspace link.
 - 11pt, 2cm margins, four narrative pages. Each analysis has one three panel figure (exploration, residuals, Q-Q or calibration) and one selection table, to fit three analyses in four pages.
