@@ -34,4 +34,4 @@ Do not use `file.choose()` or a full path such as `/Users/name/...` in a script.
 
 ## Deadline
 
-The group report and contribution log are due on Wednesday 6 January 2027 at 23:59. We aim to submit on Tuesday 5 January.
+The group report and contribution log are due on Wednesday 6 January 2027 at 23:59.
