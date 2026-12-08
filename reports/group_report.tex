@@ -112,8 +112,9 @@ evidence that changing a characteristic would change the outcome.
     associated with minutes played. Among players in the same position,
     each extra point of training load goes with about 144 more minutes
     over the season (95\% CI 96 to 191), and goalkeepers play about 580
-    more minutes than defenders (95\% CI 410 to 750). Age, BMI and
-    previous injuries add nothing.
+    more minutes than defenders (95\% CI 407 to 750). Once position and
+    training load are allowed for, age, BMI and previous injuries show no
+    evidence of an association.
 \end{enumerate}
 
 % =====================================================================
@@ -384,7 +385,9 @@ load, goalkeepers play about 579 more minutes than defenders, midfielders
 322 fewer and forwards 622 fewer. The model expects a forward on load 1 to
 play about 1,790 minutes and a goalkeeper on load 5 about 3,560, but
 individuals vary widely around this (residual SD 604 minutes, nearly seven
-matches, and $R^2 = 0.28$). Surprisingly, players injured this season
+matches, and $R^2 = 0.28$). A defender on load 3 is expected to play 2,697
+minutes, yet the 95\% prediction interval for one such player runs from
+1,507 to 3,886, from about 17 to 43 full matches. Surprisingly, players injured this season
 played no fewer minutes than the rest (2,605 against 2,526, $t$ test
 $p = 0.28$), perhaps because players who play more are more exposed to
 injury. The training load association may also run either way, as harder
@@ -410,7 +413,8 @@ Forward against defender         & $-621.7$ & ($-751.8$, $-491.7$) \\
 \head{Robustness.} Without the 16 capped players the training load estimate
 barely changes ($+141$, 95\% CI 93 to 188) but the goalkeeper difference
 falls to $+452$ (268 to 636), while a censored (Tobit) regression that
-treats 3,960 as a lower bound gives $+146$ and $+641$. A random intercept for
+treats each of the 16 capped players as having played at least 3,960
+minutes gives $+146$ and $+641$. A random intercept for
 club (linear mixed model) has an SD of 86 minutes against 599 within clubs
 and moves no estimate by more than 3 minutes. So the conclusions hold,
 though the size of the goalkeeper difference is uncertain.
