@@ -9,8 +9,9 @@ Records each member's contribution.
 | 4 | Huda and Tayyib |
 | 5 | Tayyib |
 | 6 | Huda |
+| 8 | Naz |
+| 9 | Naz |
 
-Correction (4 December 2026): weeks 5 and 6 previously listed Nas. He was assigned to both weeks but did not contribute, so he has been removed from those rows.
 
 
 ### Week 2 — Data Exploration and Linear Regression
