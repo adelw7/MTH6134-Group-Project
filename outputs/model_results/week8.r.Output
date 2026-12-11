@@ -1,0 +1,165 @@
+[1] "Load"
+          
+            No Yes
+  Low      135  18
+  Moderate 201  38
+  High     169  59
+          
+                 No      Yes
+  Low      88.23529 11.76471
+  Moderate 84.10042 15.89958
+  High     74.12281 25.87719
+
+	Pearson's Chi-squared test
+
+data:  X[[i]]
+X-squared = 13.876, df = 2, p-value = 0.0009702
+
+          
+                 No      Yes
+  Low      124.6210 28.37903
+  Moderate 194.6694 44.33065
+  High     185.7097 42.29032
+          
+                  No       Yes
+  Low       2.487400 -2.487400
+  Moderate  1.343939 -1.343939
+  High     -3.580557  3.580557
+           V min_expected 
+   0.1496018   28.3790323 
+[1] "History"
+     
+       No Yes
+  No  263  32
+  Yes 242  83
+     
+            No      Yes
+  No  89.15254 10.84746
+  Yes 74.46154 25.53846
+
+	Pearson's Chi-squared test
+
+data:  X[[i]]
+X-squared = 22.091, df = 1, p-value = 2.601e-06
+
+     
+            No      Yes
+  No  240.2823 54.71774
+  Yes 264.7177 60.28226
+     
+             No       Yes
+  No   4.700082 -4.700082
+  Yes -4.700082  4.700082
+           V min_expected 
+   0.1887598   54.7177419 
+[1] "Position"
+     
+       No Yes
+  DEF 182  34
+  FWD 111  25
+  GK   45  17
+  MID 167  39
+     
+            No      Yes
+  DEF 84.25926 15.74074
+  FWD 81.61765 18.38235
+  GK  72.58065 27.41935
+  MID 81.06796 18.93204
+
+	Pearson's Chi-squared test
+
+data:  X[[i]]
+X-squared = 4.379, df = 3, p-value = 0.2233
+
+     
+            No      Yes
+  DEF 175.9355 40.06452
+  FWD 110.7742 25.22581
+  GK   50.5000 11.50000
+  MID 167.7903 38.20968
+     
+               No         Yes
+  DEF  1.31513859 -1.31513859
+  FWD  0.05638157 -0.05638157
+  GK  -1.89427344  1.89427344
+  MID -0.17336584  0.17336584
+           V min_expected 
+  0.08404126  11.50000000 
+[1] "Venue"
+      
+       Loss Draw Win
+  Away   10    6   7
+  Home    3    5  15
+      
+           Loss     Draw      Win
+  Away 43.47826 26.08696 30.43478
+  Home 13.04348 21.73913 65.21739
+
+	Pearson's Chi-squared test
+
+data:  X[[i]]
+X-squared = 6.7692, df = 2, p-value = 0.03389
+
+      
+       Loss Draw Win
+  Away  6.5  5.5  11
+  Home  6.5  5.5  11
+      
+             Loss       Draw        Win
+  Away  2.2921778  0.3456595 -2.3613042
+  Home -2.2921778 -0.3456595  2.3613042
+           V min_expected 
+   0.3836107    5.5000000 
+> # Adjust the four primary tests, not the sensitivity analyses.
+> print(p.adjust(sapply(tests, function(z) z$p.value), 'holm'))
+        Load      History     Position        Venue 
+0.0029105648 0.0000104023 0.2233387561 0.0677813494 
+> # Retain the original training scores for sensitivity analysis.
+> z5 <- chisq.test(table(p$training_load,p$injury), correct=FALSE)
+Warning message:
+In chisq.test(table(p$training_load, p$injury), correct = FALSE) :
+  Chi-squared approximation may be incorrect
+> print(z5); print(z5$expected)
+
+	Pearson's Chi-squared test
+
+data:  table(p$training_load, p$injury)
+X-squared = 14.037, df = 4, p-value = 0.007177
+
+   
+           No       Yes
+  1  16.29032  3.709677
+  2 108.33065 24.669355
+  3 194.66935 44.330645
+  4 128.69355 29.306452
+  5  57.01613 12.983871
+> 
+> # Odds ratios: reference row first, event column second.
+> OR <- function(t) {
++     stopifnot(all(dim(t)==2), all(t>0))
++     b <- log(t[2,2]*t[1,1]/(t[2,1]*t[1,2]))
++     se <- sqrt(sum(1/t))
++     exp(c(OR=b, lower=b-1.96*se, upper=b+1.96*se))
++ }
+> print(OR(tabs$Load[c(1,3),]))
+      OR    lower    upper 
+2.618343 1.474513 4.649482 
+> print(OR(tabs$History))
+      OR    lower    upper 
+2.818827 1.808833 4.392770 
+> win <- table(factor(m$home_away, levels=c('Away','Home')),
++              factor(m$result=='Win', levels=c(FALSE,TRUE)))
+> print(OR(win))
+       OR     lower     upper 
+ 4.285714  1.246444 14.735799 
+> # Compare the same history OR under the two model formulations.
+> d <- as.data.frame(tabs$History)
+> names(d) <- c('H','I','Freq')
+> ll <- glm(Freq ~ H*I, family=poisson, data=d)
+> logit <- glm(injured ~ history, family=binomial, data=p)
+> print(exp(coef(ll)['HYes:IYes']))
+HYes:IYes 
+ 2.818827 
+> print(exp(coef(logit)['historyYes']))
+historyYes 
+  2.818827 
