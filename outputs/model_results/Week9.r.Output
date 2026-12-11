@@ -1,0 +1,120 @@
+        G2         df          p        AIC 
+ 1.1106274  2.0000000  0.5738922 86.2355821 
+Single term deletions
+
+Model:
+Freq ~ L * H + L * I + H * I
+       Df Deviance     AIC     LRT  Pr(>Chi)    
+<none>      1.1106  86.236                      
+L:H     2   1.4931  82.618  0.3824  0.825956    
+L:I     2  14.3083  95.433 13.1976  0.001362 ** 
+H:I     1  23.3673 106.492 22.2566 2.385e-06 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> # Remove LH; confirm that neither remaining edge can be removed.
+> final <- update(all2, . ~ . - L:H)
+> print(anova(final,all2,test='Chisq'))
+Analysis of Deviance Table
+
+Model 1: Freq ~ L + H + I + L:I + H:I
+Model 2: Freq ~ L * H + L * I + H * I
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)
+1         4     1.4930                     
+2         2     1.1106  2  0.38243    0.826
+> print(drop1(final,test='Chisq')); print(gof(final))
+Single term deletions
+
+Model:
+Freq ~ L + H + I + L:I + H:I
+       Df Deviance     AIC    LRT  Pr(>Chi)    
+<none>      1.4931  82.618                     
+L:I     2  15.2795  92.404 13.786  0.001015 ** 
+H:I     1  24.3385 103.463 22.845 1.756e-06 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+        G2         df          p        AIC 
+ 1.4930545  4.0000000  0.8278711 82.6180092 
+> # Conditional ORs: exponentiate only the injury interactions.
+> b <- coef(final); se <- sqrt(diag(vcov(final)))
+> idx <- grepl(':IYes$',names(b))
+> print(exp(cbind(OR=b, lower=b-1.96*se,
++                 upper=b+1.96*se)[idx,]))
+                     OR     lower    upper
+LModerate:IYes 1.417910 0.7768164 2.588089
+LHigh:IYes     2.618343 1.4745130 4.649482
+HYes:IYes      2.818827 1.8088332 4.392770
+> # Conditional independence gives a closed-form expected count.
+> obs <- xtabs(~ L+H+I,data=p)
+> expected <- obs
+> for (i in dimnames(obs)$I) {
++     slice <- obs[,,i]
++     expected[,,i] <- outer(rowSums(slice),colSums(slice))/sum(slice)
++ }
+> stopifnot(isTRUE(all.equal(as.vector(expected),fitted(final),
++                            check.attributes=FALSE,tolerance=1e-6)))
+> 
+> # Residual diagnostics and observed/fitted cell counts.
+> d$Fitted <- fitted(final)
+> d$StdPearson <- rstandard(final,type='pearson')
+> print(d)
+          L   H   I Freq     Fitted StdPearson
+1       Low  No  No   71  70.306931  0.1394956
+2  Moderate  No  No  102 104.679208 -0.4875544
+3      High  No  No   90  88.013861  0.3749282
+4       Low Yes  No   64  64.693069 -0.1394956
+5  Moderate Yes  No   99  96.320792  0.4875544
+6      High Yes  No   79  80.986139 -0.3749282
+7       Low  No Yes    7   5.008696  1.1403765
+8  Moderate  No Yes   10  10.573913 -0.2538877
+9      High  No Yes   15  16.417391 -0.5900685
+10      Low Yes Yes   11  12.991304 -1.1403765
+11 Moderate Yes Yes   28  27.426087  0.2538877
+12     High Yes Yes   44  42.582609  0.5900685
+> print(c(min_expected=min(d$Fitted),
++         max_abs_stdres=max(abs(d$StdPearson)),
++         X2=sum(residuals(final,type='pearson')^2)))
+  min_expected max_abs_stdres             X2 
+      5.008696       1.140376       1.560499 
+> # Within-stratum observed/fitted injury percentages.
+> for (l in levels(p$L)) for (h in levels(p$H)) {
++     s <- d[d$L==l & d$H==h,]
++     print(c(load=l,history=h,
++             observed=100*s$Freq[s$I=='Yes']/sum(s$Freq),
++             fitted=100*s$Fitted[s$I=='Yes']/sum(s$Fitted)))
++ }
+              load            history           observed             fitted 
+             "Low"               "No" "8.97435897435897" "6.65027417977554" 
+              load            history           observed             fitted 
+             "Low"              "Yes" "14.6666666666667" "16.7231886370891" 
+              load            history           observed             fitted 
+        "Moderate"               "No" "8.92857142857143" "9.17451341448383" 
+              load            history           observed             fitted 
+        "Moderate"              "Yes" "22.0472440944882" "22.1630534606072" 
+              load            history           observed             fitted 
+            "High"               "No" "14.2857142857143" "15.7207645042866" 
+              load            history           observed             fitted 
+            "High"              "Yes" "35.7723577235772"  "34.460662281371" 
+> # Ordinary logistic model corresponds to all2, not final.
+> logit <- glm(injured ~ L+H, family=binomial, data=p)
+> print(exp(coef(logit)))
+(Intercept)   LModerate       LHigh        HYes 
+ 0.07259482  1.37446193  2.57923243  2.81363372 
+> # Sensitivity: use all five load levels; retain zero counts.
+> p$L5 <- factor(p$training_load, levels=1:5)
+> d5 <- as.data.frame(xtabs(~ L5+H+I,data=p))
+> a5 <- glm(Freq ~ L5*H+L5*I+H*I,family=poisson,data=d5)
+> f5 <- update(a5,. ~ . - L5:H)
+> print(gof(a5)); print(gof(f5))
+         G2          df           p         AIC 
+  5.3594303   4.0000000   0.2523648 129.1908282 
+         G2          df           p         AIC 
+  9.7100158   8.0000000   0.2859717 125.5414137 
+> print(anova(f5,a5,test='Chisq')); print(min(fitted(f5)))
+Analysis of Deviance Table
+
+Model 1: Freq ~ L5 + H + I + L5:I + H:I
+Model 2: Freq ~ L5 * H + L5 * I + H * I
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)
+1         8     9.7100                     
+2         4     5.3594  4   4.3506   0.3606
+[1] 0.8347826
