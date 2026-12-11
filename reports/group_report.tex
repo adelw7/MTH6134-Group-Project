@@ -238,52 +238,57 @@ ratios move.}
 
 % =====================================================================
 
+
 \section{Analysis 2: Goals scored by Ashford United}
 
 \emph{How are venue and opponent strength associated with the number of
 goals Ashford United score in a match?}
 
 \head{Exploration.}
-Across 46 matches, Ashford scored 60 goals (mean 1.30,
-variance 1.99). Home matches averaged 1.74 goals compared
-with 0.87 away. Opponent rank ranges from 1 (champions)
-to 24 (bottom), so higher ranks represent weaker opposition.
-Figure~\ref{fig:q2} (left) suggests that goals increase
-against lower-ranked teams, particularly at home.
-One notable observation is an 8--0 home victory against
-the bottom-ranked opponent.
+Ashford scored 60 goals across 46 matches (mean 1.30,
+variance 1.99), with higher variation than a simple
+Poisson distribution would suggest. Home fixtures averaged
+1.74 goals, compared with 0.87 away. Opponent rank ranges
+from 1 (champions) to 24 (bottom), so larger values indicate
+weaker opposition. Figure~\ref{fig:q2} (left) suggests
+higher scoring rates at home and against weaker opponents.
+An 8--0 home victory against the bottom side is particularly
+unusual.
 
 \head{Model.}
-As goals are non-negative counts, Poisson regression provides
-a suitable starting model. The log link ensures positive
-expected goals, while exponentiated coefficients represent
-multiplicative effects. Let $Y_i$ denote goals scored,
-$H_i=1$ for home matches (0 away), and $R_i$ opponent rank:
+Goals are non-negative counts, motivating Poisson regression.
+The log link ensures positive fitted means and allows
+coefficients to be interpreted through rate ratios.
+Let $Y_i$ denote goals scored, $H_i$ indicate a home
+fixture, and $R_i$ represent opponent rank:
 \[
-Y_i\sim\mathrm{Poisson}(\mu_i),\qquad
-\log\mu_i=\beta_0+\beta_1H_i+\beta_2R_i.
+Y_i\sim\operatorname{Poisson}(\mu_i),\qquad
+\log(\mu_i)=\beta_0+\beta_1H_i+\beta_2R_i.
 \]
+Thus, $\exp(\beta_1)$ compares home and away scoring
+rates at fixed rank, while $\exp(\beta_2)$ measures
+the multiplicative effect of a one-place rank increase.
 
 \head{Selection and fit.}
-Backward elimination began with the venue--rank interaction,
-which was not significant ($LR=0.361$, $p=0.548$).
-The additive model was therefore retained. Likelihood
-ratio tests supported both venue ($LR=6.796$, $p=0.0091$)
-and opponent rank ($LR=8.263$, $p=0.0040$), as shown in
-Table~\ref{tab:q2}. Residual deviance was 49.8 on
-43 degrees of freedom ($p=0.22$), indicating no clear
-lack of fit, although small expected counts limit the
-chi-squared approximation. Pearson dispersion was 0.9904,
-suggesting no substantial overdispersion. The model
-predicted 15 goalless matches, close to the 14 observed.
-The residual plot assesses departures from model assumptions,
-while Cook's distances identify influential observations
-(Figure~\ref{fig:q2}).
+Backward elimination started with the venue--rank
+interaction, which showed insufficient evidence
+of improving fit ($LR=0.361$, $p=0.548$).
+Dropping venue ($LR=6.796$, $p=0.0091$) or rank
+($LR=8.263$, $p=0.0040$) significantly worsened
+the additive model (Table~\ref{tab:q2}).
+Residual deviance was 49.8 on 43 degrees of freedom
+($p=0.22$), although small fitted counts limit
+the chi-squared approximation. Pearson dispersion
+was 0.9904, suggesting that the apparent raw
+overdispersion is largely explained by the predictors.
+The model expected 15 goalless matches, close to
+the 14 observed. Standardised deviance residuals
+assess model fit, while Cook's distances reveal
+influential observations (Figure~\ref{fig:q2}).
 
 \begin{table}[h]
 \centering
-\caption{Backward elimination for the goals model
-(likelihood ratio tests).}
+\caption{Backward elimination using likelihood ratio tests.}
 \label{tab:q2}
 \begin{tabular}{@{}clccl@{}}
 \toprule
@@ -299,40 +304,42 @@ Step & Term tested & LR statistic (df) & $p$-value & Decision \\
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{figure2_three_panels.png}
-\caption{Ashford's goals model. Left: observed goals and
-fitted Poisson curves by opponent rank and venue.
-Centre: standardised deviance residuals against fitted
-values. Right: Cook's distances, highlighting the
-influential 8--0 home victory (Match 8).}
+\caption{Ashford's Poisson goals model.
+Left: observed goals and fitted curves by venue and rank.
+Centre: standardised deviance residuals against fitted means.
+Right: Cook's distances, identifying the influential
+8--0 home victory (Match 8).}
 \label{fig:q2}
 \end{figure}
 
 \head{Results and interpretation.}
-Holding opponent rank constant, Ashford's expected scoring
+Adjusting for opponent rank, Ashford's expected scoring
 rate was twice as high at home (rate ratio 2.00,
 95\% CI 1.17--3.42). Each one-place increase in rank
-was associated with 5.6\% more expected goals
+increased expected goals by approximately 5.6\%
 (rate ratio 1.056, 95\% CI 1.016--1.097).
-Across 23 places, this corresponds to approximately
-$1.056^{23}\approx3.5$ times as many expected goals.
-Predicted goals ranged from 0.43 away against the champions
-to 3.00 at home against the bottom side.
-However, the 8--0 victory was influential
-(Cook's distance 0.639). Excluding it reduced the home
-rate ratio to 1.71 (95\% CI 0.98--2.98) and rank
-rate ratio to 1.034 (95\% CI 0.993--1.077).
-Both intervals then included 1, indicating weaker
-evidence rather than no association.
+Across 23 places, this represents a multiplicative
+factor of approximately $1.056^{23}\approx3.5$.
+Predicted goals ranged from 0.43 away against the
+champions to 3.00 at home against the bottom side.
+However, Match 8 was influential (Cook's distance
+0.639). Excluding it reduced the home rate ratio
+to 1.71 (95\% CI 0.98--2.98) and rank rate ratio
+to 1.034 (95\% CI 0.993--1.077).
+Both intervals then included 1, revealing that
+statistical significance depends partly on this
+exceptional result.
 
 \head{Robustness.}
-Each opponent was played twice, potentially introducing
-within-opponent dependence. A Poisson random-intercept
-model was fitted to account for this. The estimated
-rate ratios were 2.00 for home venue and 1.052 for
-opponent rank, close to the original estimates of
-2.00 and 1.056. This suggests limited sensitivity
-to opponent-level variation, although the influential
-8--0 result remains a concern.
+Since each opponent was played twice, a Poisson
+random-intercept model was used to account for
+potential within-opponent dependence. Estimated rate
+ratios were 2.00 for home venue and 1.052 for
+opponent rank, close to the original estimates
+of 2.00 and 1.056. Thus, estimated effects were
+stable to opponent-level variation, although the
+8--0 match still limits the strength of the conclusions.
+
 
 % =====================================================================
 \section{Analysis 3: Seasonal playing time}
