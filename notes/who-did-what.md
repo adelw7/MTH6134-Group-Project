@@ -7,8 +7,8 @@ Records each member's contribution.
 | 2 | Adel and Andrew |
 | 3 | Adel and Andrew |
 | 4 | Huda and Tayyib |
-| 5 | Tayyib |
-| 6 | Huda |
+| 5 | Tayyib and Naz|
+| 6 | Huda and Naz|
 | 8 | Naz |
 | 9 | Naz |
 
