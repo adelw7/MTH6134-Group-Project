@@ -61,7 +61,7 @@ main <- function() {
   players <- read_data(paths[1], player_vars)
   matches <- read_data(paths[2], match_vars)
   extra <- if (!is.null(extra_path)) read_data(extra_path, c(match_vars, 'shots_on_target', 'possession')) else NULL
-
+  
   # 2. Check the data against the report and the university brief
   # Classify variables by what they measure. For example, training load is
   # ordinal even though R reads it as a number; injury status is binary.
@@ -122,7 +122,7 @@ main <- function() {
     check('No repeated venue/opponent fixture keys', fixture_unique, TRUE),
     check('Same 23 opponents at home and away', length(rank_home) == 23L && identical(rank_home, rank_away), TRUE)
   ))
-
+  
   # 3. Set up the output folders and save the validation results
   # Use relative paths so the script works for other members of the group.
   out_dir <- file.path('outputs', 'model_results')
@@ -137,7 +137,7 @@ main <- function() {
                  capture.output(print(checks, row.names = FALSE))), file.path(out_dir, 'eda_summary.txt'))
     stop('One or more official data checks failed; see eda_summary.txt.', call. = FALSE)
   }
-
+  
   # 4. Summarise every variable
   # For numeric variables, calculate the mean, standard deviation and the
   # five-number summary (minimum, Q1, median, Q3 and maximum).
@@ -176,7 +176,7 @@ main <- function() {
   frequencies <- rbind(frequency_table(players, player_types, 'Players'), frequency_table(matches, match_types, 'Matches'))
   write.csv(summaries, file.path(out_dir, 'eda_variable_summary.csv'), row.names = FALSE, na = '')
   write.csv(frequencies, file.path(out_dir, 'eda_frequencies.csv'), row.names = FALSE)
-
+  
   # 5. Explore injury patterns and match performance
   # Calculate the injury rate within each group rather than using all 620
   # players as the denominator for every category.
@@ -205,7 +205,7 @@ main <- function() {
   }))
   write.csv(by_load, file.path(out_dir, 'eda_injury_by_training_load.csv'), row.names = FALSE)
   write.csv(by_venue, file.path(out_dir, 'eda_matches_by_venue.csv'), row.names = FALSE)
-
+  
   # 6. Check the individual CSV separately, if available
   # The extra variables (shots on target and possession) are not in the group
   # data brief. Keep them out of the main analysis to avoid counting fixtures twice.
@@ -226,7 +226,42 @@ main <- function() {
                file.path(out_dir, 'eda_individual_check.txt'))
     if (any(supplemental_checks$Status == 'FAIL')) warning('Supplementary checks failed; see eda_individual_check.txt.', call. = FALSE)
   }
-
+  # Additional exploratory analysis for Q2 and Q3
+  
+  # Q2: Goals scored by venue and opponent rank
+  goals_summary <- do.call(rbind, lapply(venues, function(v) {
+    y <- matches$goals_scored[matches$home_away == v]
+    data.frame(
+      Venue = v,
+      Mean = mean(y),
+      Variance = var(y),
+      Scoreless = sum(y == 0),
+      Maximum = max(y)
+    )
+  }))
+  
+  write.csv(goals_summary,
+            file.path(out_dir, 'eda_goals_summary.csv'),
+            row.names = FALSE)
+  
+  # Q3: Extend the exploratory analysis in q3_minutes.R
+  minutes_summary <- do.call(rbind,
+                             lapply(sort(unique(players$position)), function(p) {
+                               y <- players$minutes_played[players$position == p]
+                               data.frame(
+                                 Position = p,
+                                 Players = length(y),
+                                 Mean = mean(y),
+                                 Median = median(y),
+                                 SD = sd(y),
+                                 Minimum = min(y),
+                                 Maximum = max(y)
+                               )
+                             }))
+  
+  write.csv(minutes_summary,
+            file.path(out_dir, 'eda_minutes_by_position.csv'),
+            row.names = FALSE)
   # 7. Write the main EDA report
   # capture.output() collects the printed tables into a text file that the
   # group can use to cross-check the numbers in the written report.
@@ -258,7 +293,7 @@ main <- function() {
     cat('\nSESSION INFORMATION\n'); print(sessionInfo())
   })
   writeLines(lines, file.path(out_dir, 'eda_summary.txt'))
-
+  
   # 8. Create the figures for the report
   # Save the figures at 300 dpi so the labels remain legible in the appendix.
   # Reuse the plotting function for consistent margins and image sizes.
@@ -303,6 +338,52 @@ main <- function() {
                  xlab = 'Venue (23 fixtures each)', ylab = 'Goals per match')
     text(x, values, labels = sprintf('%.2f', values), pos = 3, cex = .85)
     legend('topright', c('Scored', 'Conceded'), fill = c(blue, orange), bty = 'n', cex = .85)
+  })
+  # Figure 5: Distribution of goals scored (Q2)
+  save_plot('eda_goals_distribution.png', function() {
+    counts <- table(factor(matches$goals_scored,
+                           levels = 0:max(matches$goals_scored)))
+    
+    barplot(counts, col = blue, border = NA,
+            main = 'Distribution of goals scored',
+            xlab = 'Goals scored',
+            ylab = 'Number of matches')
+  })
+  
+  # Figure 6: Goals scored against opponent rank (Q2)
+  save_plot('eda_goals_by_rank.png', function() {
+    plot(matches$opponent_rank, matches$goals_scored,
+         col = ifelse(matches$home_away == 'Home',
+                      blue, orange),
+         pch = ifelse(matches$home_away == 'Home', 19, 17),
+         main = 'Goals scored against opponent rank',
+         xlab = 'Opponent rank (1 = strongest)',
+         ylab = 'Goals scored')
+    
+    legend('topleft', c('Home', 'Away'),
+           col = c(blue, orange),
+           pch = c(19, 17), bty = 'n')
+  })
+  
+  # Figure 7: Distribution of minutes played (Q3)
+  save_plot('eda_minutes_distribution.png', function() {
+    hist(players$minutes_played,
+         breaks = 20, col = blue, border = 'white',
+         main = 'Distribution of minutes played',
+         xlab = 'Minutes played',
+         ylab = 'Number of players')
+    
+    abline(v = max(players$minutes_played),
+           col = orange, lty = 2, lwd = 2)
+  })
+  
+  # Figure 8: Minutes played by position (Q3)
+  save_plot('eda_minutes_by_position.png', function() {
+    boxplot(minutes_played ~ position,
+            data = players, col = teal,
+            main = 'Minutes played by position',
+            xlab = 'Playing position',
+            ylab = 'Minutes played')
   })
   # Print a short confirmation and the output locations once everything is saved.
   cat('All', nrow(checks), 'official checks passed.\nSummary:', file.path(out_dir, 'eda_summary.txt'), '\nFigures:', fig_dir, '\n')
