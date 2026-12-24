@@ -165,7 +165,20 @@ All three estimated associations remained positive, although the training-load e
 
 Retained the same reduced model after sequential likelihood ratio tests. The calibration test indicated some lack of fit (p = 0.027), while accounting for club-level clustering gave zero estimated variance and unchanged odds ratios.
 
-Revised the model following Andrew's suggestion to include the age × training load interaction (LR = 13.97, p = 0.0002, AIC fell from 547.27 to 535.30). The interaction remained after removing influential observations. Retained the revised model; calibration remains imperfect (p = 0.018), and estimated club variance is zero.
+### Question 1 — Revised interaction model (24 December 2026)
+
+An AI-assisted check identified the age × training load interaction; Andrew flagged it and Adel ran and verified the revised model. This supersedes the additive model above.
+
+| Step | Term tested | LR (df) | p | Decision |
+|---|---|---:|---:|---|
+| 1 | Age × previous injuries | 0.03 (1) | 0.864 | Remove |
+| 2 | BMI | 0.07 (1) | 0.786 | Remove |
+| 3 | Position | 2.76 (3) | 0.430 | Remove |
+| 4 | Training load × previous injuries | 3.52 (1) | 0.061 | Remove |
+| 5 | Age × training load | 13.97 (1) | 0.0002 | Keep |
+| 5 | Previous injuries | 32.71 (1) | < 0.001 | Keep |
+
+Age and load stay because their interaction stays. AIC fell from 547.27 to 535.30. At load 4, five more years of age is associated with 2.52 times the odds (95% CI 1.71–3.71), holding previous injuries fixed. The ten-group calibration test indicates misfit (p = 0.018); the lowest-risk group had 8 injuries versus 3.4 expected. The interaction remains after removing the five most influential players (p = 0.0009); estimated club variance is zero. Keep the model fitted to all 620 players.
 
 ## Question 3: Seasonal Playing Time
 

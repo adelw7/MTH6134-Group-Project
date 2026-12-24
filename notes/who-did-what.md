@@ -45,7 +45,7 @@ Records each member's contribution.
 - Contributed to the statistical interpretation and documentation of Question 1.
 - Prepared the R script and associated outputs for the shared repository.
 - Completed the sensitivity analysis, sequential model selection, calibration test and club-level robustness check with AI assistance. Ran the revised R script and verified the results.
-- Reviewed Andrew's proposed interaction, ran the revised R script, checked the results and updated the report and outputs with AI assistance.
+- Reviewed the age-by-training-load interaction flagged by Andrew following an AI-assisted check, ran the revised R script, verified the results and updated the report and outputs with AI assistance.
 
 
 ## Question 3: Seasonal Playing Time and Report Template
