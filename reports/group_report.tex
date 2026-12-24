@@ -108,7 +108,7 @@
 % no R names. Keep each to two or three lines.
 We analyse associations in one simulated season, not causal effects.
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \textbf{Injuries.} Each previous injury is associated with 69\% higher odds of injury (95\% CI 41 to 103\%). At age 30, each extra point of training load goes with about double the odds (odds ratio 2.17, 1.54 to 3.05). At age 22 there is no clear association.
+  \item \textbf{Injuries.} Each previous injury is associated with 69\% higher odds of injury (95\% CI 41 to 103\%). Training load matters mainly for older players: each extra point goes with about double the odds at age 30 (odds ratio 2.17, 1.54 to 3.05), with no clear association at 22.
   \item \textbf{Goals.} \todo{Tayyib: home against away, and opponent
     strength, as goal rate ratios with 95\% CIs, and that much of the
     evidence rests on a single 8--0 win. About 45 words.}
@@ -124,8 +124,8 @@ We analyse associations in one simulated season, not causal effects.
 % =====================================================================
 \section{Data and choice of questions}
 The datasets contain 620 players from 24 clubs and 46 Ashford matches, without
-missing values. Player characteristics include position, age, BMI, prior injuries
-and load (1--5); match data include venue, goals and opponent rank.
+missing values. Player characteristics include position, age, BMI, previous injuries
+and training load (1--5); match data include venue, goals and opponent rank.
 We selected injuries, goals and minutes because they inform availability, winning
 and squad use, covering binary, count and continuous outcomes. \todo{Group: confirm
 rejected alternatives.} We compare nested models one term at a time using likelihood
@@ -144,30 +144,28 @@ assess grouping by club or opponent.
 \section{Analysis 1: Player injury risk}
 \emph{Which player characteristics are associated with the probability of injury during the season?}
 
-\head{Exploration.} Of 620 players, 115 (18.5\%) were injured. The proportion
-rose with previous injuries, from 10.8\% (none, 295 players) to 42.9\% (four, 21
-players). From loads 1--2 to 4--5 it rose from 8.1\% to 39.3\% at ages 28--36, but
-not at 17--22 (11.4\% and 9.6\%), suggesting an age by load interaction
-(Figure~\ref{fig:q1}a). Position showed no clear association ($\chi^2_3=4.38$, $p=0.223$). We exclude
-minutes, which injury may reduce.
+\head{Exploration.} Of 620 players, 115 (18.5\%) were injured: 10.8\% with no
+previous injuries (295 players) versus 42.9\% with four (21). From loads 1--2 to 4--5,
+injury rose from 8.1\% to 39.3\% at ages 28--36, but not at 17--22 (11.4\%, 9.6\%),
+suggesting an interaction (Figure~\ref{fig:q1}a). Position showed no clear association
+($\chi^2_3=4.38$, $p=0.223$). We omit minutes, as injury may reduce them.
 
-\head{Model.} For a yes or no outcome we use a Bernoulli model. Its logit
-link keeps $0<p_i<1$:
+\head{Model.} Independently distributed binary outcomes with a logit link:
 \[
  Y_i\sim\mathrm{Bernoulli}(p_i),\quad
  \log\frac{p_i}{1-p_i}=\beta_0+\beta_1 A_i+\beta_2 T_i+\beta_3 P_i+\beta_4 A_iT_i ,
 \]
-where $A_i$ is age minus 25, $T_i$ training load minus 3 and $P_i$ the number of
-previous injuries. So $e^{\beta_3}$ is an odds ratio (OR) per previous injury, and
-the OR per load point, $e^{\beta_2+\beta_4A_i}$, depends on age.
+where $A_i=$ age minus 25, $T_i=$ load minus 3 and $P_i=$ previous injuries.
+The odds ratio (OR) per previous injury is $e^{\beta_3}$; the OR per load point
+is $e^{\beta_2+\beta_4A_i}$, which depends on age.
 
-\head{Selection and fit.} From all five characteristics and the pairwise
-interactions of age, load and previous injuries, likelihood ratio tests ($H_0$: the
-term's coefficients are zero) kept the age by load interaction (Table~\ref{tab:q1}).
-No squared term significantly improved fit (all $p>0.45$). Deviance cannot test fit for ungrouped binary data. A Hosmer--Lemeshow
-test with ten groups suggests some misfit ($\chi^2_8=18.53$, $p=0.018$;
-Figure~\ref{fig:q1}b), and the test was sensitive to the chosen number of groups.
-The interaction remains without the five most influential players ($p<0.001$; Figure~\ref{fig:q1}c).
+\head{Selection and fit.} From five characteristics and the pairwise interactions of age,
+load and previous injuries, likelihood ratio tests ($H_0$: term coefficients zero) retained
+the age by load interaction (Table~\ref{tab:q1}); hierarchy requires age and load too.
+No squared term improved fit ($p>0.45$). Deviance is unsuitable for ungrouped binary data.
+The ten-group Hosmer--Lemeshow test indicates misfit ($\chi^2_8=18.53$, $p=0.018$), especially
+the lowest risk group (8 injured, 3.4 expected; Figure~\ref{fig:q1}b); results depend on grouping.
+The interaction persists without the five most influential players ($p<0.001$).
 
 \begin{table}[h]
 \centering
@@ -190,23 +188,21 @@ Step & Term tested & LR statistic (df) & $p$-value & Decision \\
 \begin{figure}[h]
 \centering
 \graphfile{q1_three_panels.pdf}{Figure 1: run code/question1\_injuries.R to make it.}
-\caption{(a) Percentage injured by load and age (37 to 117 players per point).
-(b) Calibration in ten groups of 62. (c) Cook's distances, five largest marked.}
+\caption{Injury model. (a) 37 to 117 players per point. (b) Ten groups of 62. (c) Five largest marked.}
 \label{fig:q1}
 \end{figure}
 
-\head{Results and interpretation.} At the same age and load, each previous injury
-is associated with 69\% higher odds of injury (OR 1.69, 95\% CI 1.41--2.03). Each
-extra load point is associated with about double the odds at age 30 (OR 2.17,
-1.54--3.05), but shows no clear association at age 22 (0.89, 0.65--1.22). With no
-previous injuries, moving from load 2 to 4 takes the fitted probability from
-6.6\% (3.6--12.0) to 25.0\% (18.0--33.7) at age 30, but from 8.8\% (5.5--13.7) to 7.1\%
-(4.4--11.2) at age 22. Older players may recover more slowly, though these data
-cannot confirm it. Surprisingly, goalkeepers had the highest raw proportion (27.4\%),
-yet position was not needed, though 62 goalkeepers may be too few to tell.
+\head{Results and interpretation.} Each previous injury is associated with 69\% higher
+odds (OR 1.69, 95\% CI 1.41--2.03), holding age and load fixed. Per load point, the OR is
+2.17 (1.54--3.05) at age 30 but 0.89 (0.65--1.22) at 22. With no previous injuries, load 2
+to 4 changes fitted probability from 6.6\% (3.6--12.0) to 25.0\% (18.0--33.7) at age 30,
+but from 8.8\% (5.5--13.7) to 7.1\% (4.4--11.2) at 22. At load 4, five more years of age
+is associated with 2.52 times the odds (95\% CI 1.71--3.71), holding previous injuries fixed.
+Older players may recover more slowly, but these data cannot confirm it. Goalkeepers
+had the highest raw proportion (27.4\%); position was not needed, with only 62 goalkeepers.
 
-\head{Robustness.} A random intercept for club had zero estimated variance and left
-every OR unchanged. The interaction rests on one season and needs checking on new data.
+\head{Robustness.} A club random intercept had zero estimated variance and unchanged ORs.
+The interaction needs checking on new data.
 
 % =====================================================================
 \section{Analysis 2: Goals scored by Ashford United}
@@ -440,7 +436,7 @@ complete code behind every number and figure in the report. The same files
 are in the shared workspace,
 \url{https://github.com/adelw7/MTH6134-Group-Project}. Each script runs
 from the repository root and reads the two CSV files there. Packages:
-lme4 and survival. Analysis 1 includes AI-assisted numerical checks, R code drafting and report editing, including Andrew’s suggested age-by-load interaction; results were independently checked before incorporation. \todo{Group: confirm final AI disclosure and full names of all five members.}
+lme4 and survival. Analysis 1 includes AI-assisted numerical checks, R code drafting and report editing. An AI-assisted check identified the age-by-load interaction, which Andrew flagged and Adel then ran and checked in R. \todo{Group: confirm final AI disclosure and full names of all five members.}
 
 \subsection*{A.1 Exploratory figures (code/eda\_figures (3).R)}
 \rscript{eda_figures (3).R}
