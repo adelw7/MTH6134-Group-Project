@@ -165,6 +165,8 @@ All three estimated associations remained positive, although the training-load e
 
 Retained the same reduced model after sequential likelihood ratio tests. The calibration test indicated some lack of fit (p = 0.027), while accounting for club-level clustering gave zero estimated variance and unchanged odds ratios.
 
+Revised the model following Andrew's suggestion to include the age × training load interaction (LR = 13.97, p = 0.0002, AIC fell from 547.27 to 535.30). The interaction remained after removing influential observations. Retained the revised model; calibration remains imperfect (p = 0.018), and estimated club variance is zero.
+
 ## Question 3: Seasonal Playing Time
 
 **Date:** 4 December 2026
