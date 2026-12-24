@@ -163,6 +163,7 @@ All three estimated associations remained positive, although the training-load e
 
 **Decision:** Retain the model fitted to all 620 observations, as the sensitivity analysis did not provide sufficient justification for permanently excluding these players. Acknowledge the influence of some observations as a limitation.
 
+Retained the same reduced model after sequential likelihood ratio tests. The calibration test indicated some lack of fit (p = 0.027), while accounting for club-level clustering gave zero estimated variance and unchanged odds ratios.
 
 ## Question 3: Seasonal Playing Time
 
