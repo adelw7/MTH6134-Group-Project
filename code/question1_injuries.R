@@ -127,12 +127,12 @@ plot(expected/ng, observed/ng, xlim = c(0, .6), ylim = c(0, .6),
 abline(0, 1, lty = 2)
 dev.off()
 
-pdf("outputs/graphs/q1_three_panels.pdf", width = 10.2, height = 3.15)
-par(mfrow = c(1,3), mar = c(4,4,2.2,.8), mgp = c(2.4,.75,0),
+pdf("outputs/graphs/q1_three_panels.pdf", width = 8.2, height = 2.55)
+par(mfrow = c(1,3), mar = c(3.6,4,1.8,.6), mgp = c(2.4,.6,0),
     tcl = -.25, las = 1, cex = .92)
 pal <- c("#365F91", "#C06C37", "#3E8560")
 matplot(1:3, 100 * rate, type = "b", pch = 15:17, lty = 1, lwd = 1.5, col = pal,
-        ylim = c(0, 50), xaxt = "n", xlab = "Training load", ylab = "Injured (%)",
+        ylim = c(0, 58), xaxt = "n", xlab = "Training load", ylab = "Injured (%)",
         main = "(a) Exploration")
 axis(1, at = 1:3, labels = rownames(rate))
 legend("topleft", legend = colnames(rate), title = "Age", col = pal,
@@ -141,10 +141,12 @@ plot(expected/ng, observed/ng, xlim = c(0,.6), ylim = c(0,.6), pch = 19,
      col = pal[1], xlab = "Predicted proportion", ylab = "Observed proportion",
      main = "(b) Calibration")
 abline(0, 1, lty = 2, col = "grey45")
-par(mgp = c(2.9, .75, 0))
+par(mgp = c(2.4, .6, 0))
 plot(cooks, type = "h", col = "grey55", xlab = "Player index",
-     ylab = "Cook's distance", main = "(c) Influence", yaxt = "n")
+     ylab = "", main = "(c) Influence", xaxt = "n", yaxt = "n")
+axis(1, at = c(0, 200, 400, 600), mgp = c(2.4, .6, 0))
 axis(2, at = c(0, .01, .02, .03))
+title(ylab = "Cook's distance", mgp = c(2.9, .6, 0))
 points(top5, cooks[top5], pch = 19, col = pal[2])
 dev.off()
 
