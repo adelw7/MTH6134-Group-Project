@@ -44,11 +44,7 @@ Records each member's contribution.
 - Generated and reviewed calibration, residual and Cook's distance diagnostic plots.
 - Contributed to the statistical interpretation and documentation of Question 1.
 - Prepared the R script and associated outputs for the shared repository.
-
-### Further Work
-
-- Conduct a sensitivity check for comparatively influential observations.
-- Review and finalise the Question 1 section of the group report with the other members.
+- Completed the sensitivity analysis, sequential model selection, calibration test and club-level robustness check with AI assistance. Ran the revised R script and verified the results.
 
 
 ## Question 3: Seasonal Playing Time and Report Template
