@@ -1,0 +1,377 @@
+#### Data and validation ####
+[1] 46  5
+     home_away   goals_scored goals_conceded  opponent_rank 
+             0              0              0              0 
+      opponent 
+             0 
+    
+     Away Home
+  1     1    1
+  2     1    1
+  3     1    1
+  4     1    1
+  5     1    1
+  6     1    1
+  7     1    1
+  8     1    1
+  10    1    1
+  11    1    1
+  12    1    1
+  13    1    1
+  14    1    1
+  15    1    1
+  16    1    1
+  17    1    1
+  18    1    1
+  19    1    1
+  20    1    1
+  21    1    1
+  22    1    1
+  23    1    1
+  24    1    1
+
+#### Exploration ####
+ home_away  goals_scored   goals_conceded   opponent_rank  
+ Away:23   Min.   :0.000   Min.   :0.0000   Min.   : 1.00  
+ Home:23   1st Qu.:0.000   1st Qu.:0.0000   1st Qu.: 6.25  
+           Median :1.000   Median :1.0000   Median :13.00  
+           Mean   :1.304   Mean   :0.8261   Mean   :12.65  
+           3rd Qu.:2.000   3rd Qu.:1.0000   3rd Qu.:18.75  
+           Max.   :8.000   Max.   :3.0000   Max.   :24.00  
+                                                           
+    opponent 
+ 1      : 2  
+ 2      : 2  
+ 3      : 2  
+ 4      : 2  
+ 5      : 2  
+ 6      : 2  
+ (Other):34  
+    total      mean  variance 
+60.000000  1.304348  1.994203 
+  home_away goals_scored
+1      Away    0.8695652
+2      Home    1.7391304
+  home_away goals_scored
+1      Away    0.7549407
+2      Home    2.9288538
+
+ 0  1  2  3  8 
+14 15 11  5  1 
+
+#### Poisson model selection ####
+Analysis of Deviance Table
+
+Model 1: goals_scored ~ home_away + opponent_rank
+Model 2: goals_scored ~ home_away + opponent_rank + home_away:opponent_rank
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)
+1        43     49.785                     
+2        42     49.423  1  0.36103   0.5479
+Single term deletions
+
+Model:
+goals_scored ~ home_away + opponent_rank
+              Df Deviance    AIC    LRT Pr(>Chi)   
+<none>             49.785 133.43                   
+home_away      1   56.580 138.23 6.7960 0.009136 **
+opponent_rank  1   58.048 139.70 8.2631 0.004046 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+       df      AIC
+m0      1 144.4917
+m_home  2 139.6957
+m_rank  2 138.2286
+pois    3 133.4326
+m_int   4 135.0716
+
+#### Goodness of fit ####
+  deviance         df deviance_p Pearson_X2 dispersion  Pearson_p 
+49.7845050 43.0000000  0.2214280 42.5875397  0.9904079  0.4890684 
+observed_zeros expected_zeros 
+      14.00000       15.00306 
+ 2.5% 97.5% 
+    9    21 
+upper_tail_MC 
+    0.6931534 
+
+#### Selected model estimates ####
+
+Call:
+glm(formula = goals_scored ~ home_away + opponent_rank, family = poisson, 
+    data = matches)
+
+Coefficients:
+              Estimate Std. Error z value Pr(>|z|)   
+(Intercept)   -0.89880    0.37052  -2.426  0.01528 * 
+home_awayHome  0.69315    0.27386   2.531  0.01137 * 
+opponent_rank  0.05435    0.01939   2.802  0.00507 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for poisson family taken to be 1)
+
+    Null deviance: 64.844  on 45  degrees of freedom
+Residual deviance: 49.785  on 43  degrees of freedom
+AIC: 133.43
+
+Number of Fisher Scoring iterations: 5
+
+              Rate_ratio  Lower_95  Upper_95
+(Intercept)    0.4070565 0.1969094 0.8414786
+home_awayHome  2.0000000 1.1692817 3.4209037
+opponent_rank  1.0558519 1.0164696 1.0967600
+rank_23_places_RR.opponent_rank 
+                       3.490351 
+  home_away opponent_rank expected_goals  lower_95 upper_95
+1      Away             1      0.4297914 0.2142243 0.862277
+2      Home             1      0.8595828 0.4607874 1.603522
+3      Away            24      1.5001230 0.8650057 2.601566
+4      Home            24      3.0002460 1.9033695 4.729232
+
+#### Influence diagnostics ####
+           max_Cook screening_threshold 
+         0.63925516          0.08695652 
+  home_away goals_scored goals_conceded opponent_rank opponent
+8      Home            8              0            24       24
+8 
+8 
+
+#### Negative binomial and quadratic rank models ####
+
+Call:
+MASS::glm.nb(formula = goals_scored ~ home_away + opponent_rank, 
+    data = data, init.theta = 34.21710143, link = log)
+
+Coefficients:
+              Estimate Std. Error z value Pr(>|z|)   
+(Intercept)   -0.88722    0.37568  -2.362  0.01819 * 
+home_awayHome  0.69069    0.27908   2.475  0.01333 * 
+opponent_rank  0.05363    0.01978   2.711  0.00671 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for Negative Binomial(34.2171) family taken to be 1)
+
+    Null deviance: 62.389  on 45  degrees of freedom
+Residual deviance: 48.027  on 43  degrees of freedom
+AIC: 135.37
+
+Number of Fisher Scoring iterations: 1
+
+
+              Theta:  34 
+          Std. Err.:  144 
+
+ 2 x log-likelihood:  -127.37 
+              Rate_ratio  Lower_95  Upper_95
+(Intercept)    0.4117979 0.1972005 0.8599241
+home_awayHome  1.9950876 1.1545353 3.4475990
+opponent_rank  1.0550931 1.0149661 1.0968065
+$theta
+[1] 34.2171
+
+$SE_theta
+[1] 144.3168
+
+$GLM_converged
+[1] TRUE
+
+$theta_warning
+NULL
+
+
+Call:
+glm(formula = goals_scored ~ home_away + rank_c + I(rank_c^2), 
+    family = poisson, data = matches)
+
+Coefficients:
+               Estimate Std. Error z value Pr(>|z|)   
+(Intercept)   -0.500983   0.285035  -1.758  0.07881 . 
+home_awayHome  0.693147   0.273861   2.531  0.01137 * 
+rank_c         0.046634   0.017807   2.619  0.00882 **
+I(rank_c^2)    0.005533   0.002936   1.884  0.05950 . 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for poisson family taken to be 1)
+
+    Null deviance: 64.844  on 45  degrees of freedom
+Residual deviance: 46.336  on 42  degrees of freedom
+AIC: 131.98
+
+Number of Fisher Scoring iterations: 5
+
+Analysis of Deviance Table
+
+Model 1: goals_scored ~ home_away + opponent_rank
+Model 2: goals_scored ~ home_away + rank_c + I(rank_c^2)
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)  
+1        43     49.785                       
+2        42     46.336  1   3.4488   0.0633 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+     df      AIC
+pois  3 133.4326
+nb    4 135.3704
+quad  4 131.9838
+     df      BIC
+pois  3 138.9186
+nb    4 142.6850
+quad  4 139.2984
+                  Rate_ratio Lower_95 Upper_95
+Poisson             2.000000 1.169282 3.420904
+Negative_binomial   1.995088 1.154535 3.447599
+Quadratic           2.000000 1.169282 3.420902
+
+#### Sensitivity to influential match ####
+
+Call:
+glm(formula = goals_scored ~ home_away + opponent_rank, family = poisson, 
+    data = reduced)
+
+Coefficients:
+              Estimate Std. Error z value Pr(>|z|)  
+(Intercept)   -0.59124    0.37042  -1.596   0.1105  
+home_awayHome  0.53387    0.28535   1.871   0.0614 .
+opponent_rank  0.03351    0.02068   1.620   0.1052  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for poisson family taken to be 1)
+
+    Null deviance: 48.420  on 44  degrees of freedom
+Residual deviance: 42.387  on 42  degrees of freedom
+AIC: 122.1
+
+Number of Fisher Scoring iterations: 5
+
+              Rate_ratio  Lower_95 Upper_95
+(Intercept)    0.5536416 0.2678705 1.144281
+home_awayHome  1.7055243 0.9749135 2.983663
+opponent_rank  1.0340796 0.9930008 1.076858
+               original   reduced
+(Intercept)   0.4070565 0.5536416
+home_awayHome 2.0000000 1.7055243
+opponent_rank 1.0558519 1.0340796
+original_dispersion  reduced_dispersion 
+          0.9904079           0.7771968 
+Analysis of Deviance Table
+
+Model 1: goals_scored ~ home_away + opponent_rank
+Model 2: goals_scored ~ home_away + rank_c + I(rank_c^2)
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)
+1        42     42.387                     
+2        41     41.840  1  0.54697   0.4596
+      df      AIC
+pois2  3 122.0967
+quad2  4 123.5497
+NB warning: iteration limit reached 
+NB warning: iteration limit reached 
+$theta
+[1] 24013.71
+
+$SE_theta
+[1] 517647.8
+
+$GLM_converged
+[1] TRUE
+
+$theta_warning
+[1] "iteration limit reached"
+
+
+#### Opponent random intercept ####
+Generalized linear mixed model fit by maximum likelihood (Adaptive
+  Gauss-Hermite Quadrature, nAGQ = 15) [glmerMod]
+ Family: poisson  ( log )
+Formula: goals_scored ~ home_away + opponent_rank + (1 | opponent)
+   Data: matches
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+    134.3     141.6     -63.1     126.3        42 
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-1.36242 -0.70053  0.06136  0.51406  1.71030 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ opponent (Intercept) 0.1084   0.3292  
+Number of obs: 46, groups:  opponent, 23
+
+Fixed effects:
+              Estimate Std. Error z value Pr(>|z|)  
+(Intercept)   -0.90383    0.39331  -2.298   0.0216 *
+home_awayHome  0.69313    0.27386   2.531   0.0114 *
+opponent_rank  0.05079    0.02174   2.336   0.0195 *
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) hm_wyH
+home_awayHm -0.464       
+opponnt_rnk -0.785  0.000
+ Groups   Name        Std.Dev.
+ opponent (Intercept) 0.32919 
+[1] FALSE
+$opt
+[1] 0
+
+$lme4
+list()
+
+              Rate_ratio  Lower_95  Upper_95
+(Intercept)    0.4050165 0.1873659 0.8754974
+home_awayHome  1.9999732 1.1692656 3.4208589
+opponent_rank  1.0521008 1.0082157 1.0978960
+                Poisson     Mixed
+(Intercept)   0.4070565 0.4050165
+home_awayHome 2.0000000 1.9999732
+opponent_rank 1.0558519 1.0521008
+      df      AIC
+pois   3 133.4326
+mixed  4 134.2897
+
+#### Save coefficient and model comparison tables ####
+
+#### Session information ####
+R version 4.6.2 (2026-10-29)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 24.04.5 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C          
+ [3] LC_TIME=C.UTF-8        LC_COLLATE=C.UTF-8    
+ [5] LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C             
+ [9] LC_ADDRESS=C           LC_TELEPHONE=C        
+[11] LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+
+time zone: UTC
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods  
+[7] base     
+
+other attached packages:
+[1] MASS_7.3-66
+
+loaded via a namespace (and not attached):
+ [1] minqa_1.2.8      compiler_4.6.2   Matrix_1.7-6    
+ [4] reformulas_0.4.4 tools_4.6.2      Rcpp_1.1.2      
+ [7] splines_4.6.2    nlme_3.1-171     grid_4.6.2      
+[10] nloptr_2.2.1     rbibutils_2.4.1  boot_1.3-32     
+[13] lme4_2.1-0       Rdpack_2.6.6     stats4_4.6.2    
+[16] lattice_0.23-1  
+
+Completed: Figure 2 and Q2 results saved.
+Warning messages:
+1: In theta.ml(Y, mu, sum(w), w, limit = control$maxit, trace = control$trace >  :
+  iteration limit reached
+2: In theta.ml(Y, mu, sum(w), w, limit = control$maxit, trace = control$trace >  :
+  iteration limit reached
