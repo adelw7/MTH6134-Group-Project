@@ -49,10 +49,10 @@
 % file is missing. A missing file would otherwise stop the build and leave
 % a page-sized box that pushes every later figure to the end.
 \newcommand{\graphfile}[2]{%
-  \IfFileExists{../outputs/graphs/#1}{\includegraphics[width=\linewidth]{#1}}{%
-  \IfFileExists{outputs/graphs/#1}{\includegraphics[width=\linewidth]{#1}}{%
-  \IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}{%
-  \figplaceholder{4.6cm}{#2}}}}}
+  \IfFileExists{../outputs/graphs/#1}{\includegraphics[width=.9\linewidth]{#1}}{%
+  \IfFileExists{outputs/graphs/#1}{\includegraphics[width=.9\linewidth]{#1}}{%
+  \IfFileExists{#1}{\includegraphics[width=.9\linewidth]{#1}}{%
+  \figplaceholder{4.4cm}{#2}}}}}
 
 % ---- page style (as in the module's own documents)
 \pagestyle{fancy}
@@ -64,15 +64,16 @@
 
 % ---- headings
 \titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
-\titlespacing*{\section}{0pt}{12pt plus 2pt minus 2pt}{5pt plus 1pt}
+\titlespacing*{\section}{0pt}{7pt plus 1pt minus 1pt}{3pt}
 \newcommand{\head}[1]{\textbf{#1}\hspace{0.4em}}   % run-in paragraph heading
 
 % ---- spacing and lists
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt plus 1pt}
+\setlength{\parskip}{2pt plus .5pt}
 \setlist{nosep,leftmargin=1.4em}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{5pt plus 1pt minus 1pt}
+\setlength{\intextsep}{5pt plus 1pt minus 1pt}
 
 % ---- placeholders for sections still to be written (grey, easy to spot)
 \newcommand{\todo}[1]{{\color{black!55}\itshape [#1]}}
@@ -90,30 +91,24 @@
 
 % =====================================================================
 \begin{center}
-  {\LARGE\bfseries Injuries, Goals and Playing Time in the\\[3pt]
-   Midland Premier League 2023/24}\\[8pt]
-  {\large A statistical report for Ashford United FC}\\[6pt]
+  {\Large\bfseries Midland Premier League 2023/24: Injuries, Goals and Playing Time}\\[4pt]
+  {\large A statistical report for Ashford United FC}\\[3pt]
   Meridian Analytics: MTH6134 Group L \quad
   \todo{full names of all five members}\\[2pt]
   {\small Shared workspace: \url{https://github.com/adelw7/MTH6134-Group-Project}}
 \end{center}
 \vspace{-2pt}
 \hrule
-\vspace{4pt}
+\vspace{2pt}
 
 % =====================================================================
 \section*{Executive summary}
 % Brief: no more than half a page, stating the three main findings.
 % Write each finding for the club: effect size and 95% CI in plain words,
 % no R names. Keep each to two or three lines.
-Ashford United FC asked us to analyse the 2023/24 Midland Premier League
-season. We answered three questions, each about a different type of
-outcome. All results are associations within one simulated season, not
-evidence that changing a characteristic would change the outcome.
+We analyse associations in one simulated season, not causal effects.
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \textbf{Injuries.} \todo{Adel: the strongest injury association as
-    an odds ratio with its 95\% CI, in plain words, plus the other
-    characteristics that matter and those that do not. About 45 words.}
+  \item \textbf{Injuries.} Each prior injury was associated with 67\% higher injury odds (95\% CI 39--99\%), adjusting for age and training load. Older age and higher training load were also associated with higher odds; BMI and position added no clear evidence.
   \item \textbf{Goals.} \todo{Tayyib: home against away, and opponent
     strength, as goal rate ratios with 95\% CIs, and that much of the
     evidence rests on a single 8--0 win. About 45 words.}
@@ -128,27 +123,14 @@ evidence that changing a characteristic would change the outcome.
 
 % =====================================================================
 \section{Data and choice of questions}
-The player data record 620 players at the 24 clubs: position, age, minutes
-played, weekly training load (1 = low to 5 = high), injuries in the
-previous three seasons, BMI, and whether the player was injured this
-season. The match data record Ashford United's 46 league matches: venue,
-goals scored and conceded, and the opponent's final rank. Neither has
-missing values.
-
-\head{Why these three questions.} Each informs a decision the club makes,
-about keeping players available, winning matches and using the squad.
-Together they cover the three outcome types in the data, binary, count and
-continuous, so each calls for a different generalised linear model: binomial
-with a logit link for injury, Poisson with a log link for goals, and normal
-with an identity link for minutes. Each also has several candidate
-explanatory variables, so model selection is a genuine step.
-% GROUP (decide on 11 Dec): say which alternatives you rejected and why,
-% e.g. goals conceded or match result. Log it in decision-notes.
-\todo{Group: one sentence on the alternatives you considered and rejected.}
-Throughout, we select terms by backward elimination, one term at a time,
-using likelihood ratio tests (F tests for the normal model) at the 5\%
-level, check the fit, report 95\% confidence intervals, and check whether
-grouping by club or opponent changes any conclusion.
+The datasets contain 620 players from 24 clubs and 46 Ashford matches, without
+missing values. Player characteristics include position, age, BMI, prior injuries
+and load (1--5); match data include venue, goals and opponent rank.
+We selected injuries, goals and minutes because they inform availability, winning
+and squad use, covering binary, count and continuous outcomes. \todo{Group: confirm
+rejected alternatives.} We compare nested models one term at a time using likelihood
+ratio tests (F tests for normal models), at 5\%, check fit, report 95\% CIs and
+assess grouping by club or opponent.
 
 % =====================================================================
 %  ANALYSES 1 AND 2: the grey text is sized to the space each part can
@@ -160,93 +142,73 @@ grouping by club or opponent changes any conclusion.
 %  so they are not repeated at the end of each analysis.
 % =====================================================================
 \section{Analysis 1: Player injury risk}
-\emph{Which player characteristics are associated with the probability of
-injury during the season?}
+\emph{Which player characteristics are associated with the probability of injury during the season?}
 
-% EXPLORATION (15 marks overall). Proportions, not counts. Variables
-% together, not one at a time. 115 of 620 injured (18.5%). By previous
-% injuries: 0: 10.8% (n=295), 1: 19.3% (171), 2: 27.7% (94), 3: 38.5%
-% (39), 4: 42.9% (21). Position: GK 27.4%, DEF 15.7%, FWD 18.4%, MID
-% 18.9%, chi squared test p = 0.22, only 62 goalkeepers.
-\head{Exploration.} \todo{Adel, about 70 words. The overall proportion
-injured (115 of 620, 18.5\%), then the injury rate by number of previous
-injuries together with training load (Figure~\ref{fig:q1}, left), with group
-sizes, and the position by injury contingency table test. Say what this
-suggests for the model, and why minutes played is not a predictor.}
+\head{Exploration.} 115/620 players (18.5\%) were injured.
+Injury prevalence rose from 10.8\% (295 players, no prior injuries) to
+42.9\% (21 players, four prior injuries). Figure~\ref{fig:q1}(a) compares load
+bands; some cells contain only 2--7 players. The position test gives
+$\chi^2_3=4.38$, $p=0.223$. We exclude minutes because injury and exposure
+may both affect playing time.
 
-% MODEL. Justify, do not just state. Y_i ~ Bernoulli(p_i), logit link
-% keeps p_i in (0,1), coefficients are log odds ratios. Write the linear
-% predictor and define every symbol and reference level.
-\head{Model.} \todo{Adel, about 45 words plus the model written out as
-below. Why a binomial model with a logit link suits a yes or no outcome,
-what each coefficient means, and the symbols and reference levels.}
+\head{Model.} The Bernoulli distribution suits a binary outcome and
+the logit link keeps probabilities between zero and one. The selected model is
 \[
-  Y_i \sim \mathrm{Bernoulli}(p_i), \qquad
-  \log\frac{p_i}{1-p_i} = \beta_0 + \beta_1 A_i + \beta_2 T_i + \beta_3 P_i + \cdots
+ Y_i\sim\mathrm{Bernoulli}(p_i),\quad
+ \log\frac{p_i}{1-p_i}=\beta_0+\beta_1 A_i+\beta_2 T_i+\beta_3 P_i ,
 \]
+where $A_i$ is age in years, $T_i$ training load (1--5), and $P_i$ prior
+injury count. Exponentiated slopes are adjusted odds ratios. We initially
+also included BMI, position (defenders as reference) and the load--prior
+injury interaction.
 
-% SELECTION AND FIT (20 marks overall). One term at a time, as in
-% Table 4: the rule, then test, hypothesis, statistic, df and p-value at
-% each step. Likelihood ratio tests decide (no Wald tests of main
-% effects). The current code drops BMI and position together (LR 3.04 on
-% 4 df, p = 0.55): redo one term at a time to match the rule.
-% Goodness of fit: the deviance test is NOT valid for ungrouped binary
-% data. Use Hosmer Lemeshow (p about 0.03 with 10 groups, mild
-% miscalibration, a limitation) and the calibration plot.
-\head{Selection and fit.} \todo{Adel, about 110 words. The selection steps
-(Table~\ref{tab:q1}). Goodness of fit with the Hosmer Lemeshow test and
-the calibration plot (Figure~\ref{fig:q1}, centre), saying what each
-shows, as the deviance test is not valid for binary data. Residual and
-influence checks (right), including how the odds ratios change without the
-five most influential players.}
+\head{Selection and fit.} Likelihood ratio tests ($H_0$: omitted coefficients
+are zero) removed the interaction, BMI and position sequentially
+(Table~\ref{tab:q1}). Ten-group Hosmer--Lemeshow ($\chi^2_8=17.29$,
+$p=0.027$) indicates imperfect calibration (Figure~\ref{fig:q1}b);
+ungrouped binary deviance is not a valid chi-squared fit test.
+Excluding five influential players raised age, load and prior-injury ORs
+from 1.11, 1.38, 1.67 to 1.14, 1.52, 1.76: all persist, but load is sensitive.
 
 \begin{table}[h]
 \centering
-\caption{Backward elimination for the injury model (likelihood ratio tests).}
+\caption{Backward elimination for injury risk (likelihood ratio tests).}
 \label{tab:q1}
 \begin{tabular}{@{}clccl@{}}
 \toprule
 Step & Term tested & LR statistic (df) & $p$-value & Decision \\
 \midrule
-1 & \todo{term} & \todo{\quad} & \todo{\quad} & \todo{\quad} \\
-2 & \todo{term} & \todo{\quad} & \todo{\quad} & \todo{\quad} \\
-3 & \todo{term} & \todo{\quad} & \todo{\quad} & \todo{\quad} \\
-4 & \todo{term} & \todo{\quad} & \todo{\quad} & \todo{\quad} \\
+1 & Load $\times$ prior injuries & 2.79 (1) & 0.095 & Remove \\
+2 & BMI                         & 0.30 (1) & 0.582 & Remove \\
+3 & Position                    & 2.74 (3) & 0.433 & Remove \\
+4 & Age                         & 13.53 (1) & $<0.001$ & Retain \\
+4 & Training load               & 8.59 (1) & 0.0034 & Retain \\
+4 & Prior injuries              & 31.48 (1) & $<0.001$ & Retain \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[h]
 \centering
-\figplaceholder{4.6cm}{Figure 1, three panels in the style of Figure 3.
-Left: proportion injured by number of previous injuries, one line per
-training load band. Centre: calibration plot, observed against predicted
-in ten groups. Right: Cook's distances.}
-\caption{\todo{What each panel shows, with group sizes where relevant.}}
+\graphfile{q1_three_panels.pdf}{Injury exploration, calibration and influence.}
+\caption{Injury proportions by prior injuries and load band (a); observed
+versus fitted fractions in ten groups of 62 players (b); Cook's distances,
+highlighting the five influential observations (c).}
 \label{fig:q1}
 \end{figure}
 
-% INTERPRETATION (30 marks, the largest component). ORs with 95% CIs:
-% age 1.11 (1.05 to 1.18) per year, training load 1.38 (1.11 to 1.71)
-% per point, previous injuries 1.67 (1.39 to 1.99) per injury. Use
-% meaningful units (five years of age). Say "odds", never "more likely".
-% Fitted probabilities for two realistic players. Engage with what is
-% surprising: goalkeepers have the highest raw rate, yet position adds
-% nothing once age, load and previous injuries are allowed for.
-\head{Results and interpretation.} \todo{Adel, about 120 words. Odds
-ratios with 95\% CIs for each term in context, in meaningful units such as
-five years of age, using odds rather than probability language. Fitted probabilities
-for two realistic players. What is surprising, such as goalkeepers having
-the highest raw rate but position adding nothing once the other
-characteristics are allowed for, with a possible explanation the data
-cannot confirm.}
+\head{Results and interpretation.} Adjusted odds ratios (95\% CIs):
+five more years of age 1.69 (1.27--2.25), one extra load point 1.38
+(1.11--1.71), one prior injury 1.67 (1.39--1.99). Fitted injury probabilities:
+5.6\% at age 22, load 2, no prior injuries; 41.9\% at age 30, load 4, two
+prior injuries. Goalkeepers have the highest raw rate (27.4\%), but position
+adds no clear evidence once the retained characteristics are allowed for.
 
-\head{Robustness.} \todo{Adel, about 50 words. A random intercept for club
-(generalised linear mixed model): the club variance and whether the odds
-ratios move.}
+\head{Robustness.} A club random intercept had near-zero estimated variance
+and unchanged ORs. This is not proof of independence; imperfect calibration
+remains a limitation.
 
 % =====================================================================
-
 \section{Analysis 2: Goals scored by Ashford United}
 
 \emph{How are venue and opponent strength associated with the number of
@@ -478,18 +440,20 @@ complete code behind every number and figure in the report. The same files
 are in the shared workspace,
 \url{https://github.com/adelw7/MTH6134-Group-Project}. Each script runs
 from the repository root and reads the two CSV files there. Packages:
-lme4 and survival.
+lme4 and survival. Analysis 1 includes AI-assisted numerical checks, R code drafting and report editing; Adel subsequently ran the revised R analysis and verified the results. \todo{Group: confirm final AI disclosure and full names of all five members.}
 
-\subsection*{A.1 Exploratory figures (code/eda\_figures.R)}
-\rscript{eda_figures.R}
+\subsection*{A.1 Exploratory figures (code/eda\_figures (3).R)}
+\rscript{eda_figures (3).R}
 
 \subsection*{A.2 Analysis 1 (code/question1\_injuries.R)}
 \rscript{question1_injuries.R}
 
 \subsection*{A.3 Analysis 2 (code/q2\_goals.R)}
+\todo{Q2 team: upload the final reproducible R script here.}
 \rscript{q2_goals.R}
 
 \subsection*{A.4 Analysis 3 (code/q3\_minutes.R)}
 \rscript{q3_minutes.R}
 
 \end{document}
+
