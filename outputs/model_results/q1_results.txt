@@ -1,12 +1,20 @@
 Data and exploration
-               team     position       age        minutes_played training_load   prev_injuries         bmi           injured       load_band
- Dunmore Athletic: 28   DEF:216   Min.   :17.00   Min.   : 105   Min.   :1.000   Min.   :0.0000   Min.   :19.00   Min.   :0.0000   1-2:153  
- Ferndale City   : 28   FWD:136   1st Qu.:22.00   1st Qu.:2025   1st Qu.:3.000   1st Qu.:0.0000   1st Qu.:22.57   1st Qu.:0.0000   3-4:397  
- Norbury United  : 28   GK : 62   Median :25.00   Median :2544   Median :3.000   Median :1.0000   Median :23.60   Median :0.0000   5  : 70  
- Ulverton FC     : 28   MID:206   Mean   :25.06   Mean   :2540   Mean   :3.202   Mean   :0.9032   Mean   :23.52   Mean   :0.1855            
- Vale Wanderers  : 28             3rd Qu.:28.00   3rd Qu.:3058   3rd Qu.:4.000   3rd Qu.:1.0000   3rd Qu.:24.50   3rd Qu.:0.0000            
- Yorwick United  : 28             Max.   :36.00   Max.   :3960   Max.   :5.000   Max.   :4.0000   Max.   :27.90   Max.   :1.0000            
- (Other)         :452                                                                                                                       
+               team     position       age        minutes_played training_load   prev_injuries         bmi           injured      
+ Dunmore Athletic: 28   DEF:216   Min.   :17.00   Min.   : 105   Min.   :1.000   Min.   :0.0000   Min.   :19.00   Min.   :0.0000  
+ Ferndale City   : 28   FWD:136   1st Qu.:22.00   1st Qu.:2025   1st Qu.:3.000   1st Qu.:0.0000   1st Qu.:22.57   1st Qu.:0.0000  
+ Norbury United  : 28   GK : 62   Median :25.00   Median :2544   Median :3.000   Median :1.0000   Median :23.60   Median :0.0000  
+ Ulverton FC     : 28   MID:206   Mean   :25.06   Mean   :2540   Mean   :3.202   Mean   :0.9032   Mean   :23.52   Mean   :0.1855  
+ Vale Wanderers  : 28             3rd Qu.:28.00   3rd Qu.:3058   3rd Qu.:4.000   3rd Qu.:1.0000   3rd Qu.:24.50   3rd Qu.:0.0000  
+ Yorwick United  : 28             Max.   :36.00   Max.   :3960   Max.   :5.000   Max.   :4.0000   Max.   :27.90   Max.   :1.0000  
+ (Other)         :452                                                                                                             
+  age_band   load_group     age_c              load_c       
+ 17-22:160   1-2:153    Min.   :-8.00000   Min.   :-2.0000  
+ 23-27:304   3  :239    1st Qu.:-3.00000   1st Qu.: 0.0000  
+ 28-36:156   4-5:228    Median : 0.00000   Median : 0.0000  
+                        Mean   : 0.06452   Mean   : 0.2016  
+                        3rd Qu.: 3.00000   3rd Qu.: 1.0000  
+                        Max.   :11.00000   Max.   : 2.0000  
+                                                            
 
   0   1 
 505 115 
@@ -28,148 +36,213 @@ X-squared = 4.379, df = 3, p-value = 0.2233
 3             2  94.0000000          0.2765957
 4             3  39.0000000          0.3846154
 5             4  21.0000000          0.4285714
-             load_band
-prev_injuries 1-2 3-4   5
-            0  78 186  31
-            1  43 110  18
-            2  22  56  16
-            3   7  29   3
-            4   3  16   2
-             load_band
-prev_injuries   1-2   3-4     5
-            0 0.090 0.108 0.161
-            1 0.186 0.182 0.278
-            2 0.091 0.304 0.438
-            3 0.143 0.448 0.333
-            4 0.000 0.562 0.000
-
-Interaction test
-Analysis of Deviance Table
-
-Model 1: injured ~ age + training_load + prev_injuries + bmi + position
-Model 2: injured ~ age + training_load * prev_injuries + bmi + position
-  Resid. Df Resid. Dev Df Deviance Pr(>Chi)  
-1       612     536.23                       
-2       611     533.44  1    2.788  0.09497 .
----
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+          age_band
+load_group 17-22 23-27 28-36
+       1-2    44    72    37
+       3      64   117    58
+       4-5    52   115    61
+          age_band
+load_group 17-22 23-27 28-36
+       1-2 0.114 0.139 0.081
+       3   0.141 0.145 0.207
+       4-5 0.096 0.261 0.393
 
 Backward elimination
+[[1]]
 Single term deletions
 
 Model:
-injured ~ age + training_load + prev_injuries + bmi + position
-              Df Deviance    AIC     LRT  Pr(>Chi)    
-<none>             536.23 552.23                      
-age            1   549.98 563.98 13.7512 0.0002087 ***
-training_load  1   543.68 557.68  7.4493 0.0063460 ** 
-prev_injuries  1   567.09 581.09 30.8622  2.77e-08 ***
-bmi            1   536.53 550.53  0.3025 0.5822884    
-position       3   538.86 548.86  2.6317 0.4519599    
+injured ~ (age_c + load_c + prev_injuries)^2 + bmi + position
+                     Df Deviance    AIC     LRT  Pr(>Chi)    
+<none>                    518.91 540.91                      
+bmi                   1   518.99 538.99  0.0761 0.7826217    
+position              3   521.60 537.60  2.6836 0.4430252    
+age_c:load_c          1   533.39 553.39 14.4765 0.0001419 ***
+age_c:prev_injuries   1   518.94 538.94  0.0295 0.8636345    
+load_c:prev_injuries  1   522.44 542.44  3.5314 0.0602156 .  
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+[[2]]
 Single term deletions
 
 Model:
-injured ~ age + training_load + prev_injuries + position
-              Df Deviance    AIC     LRT  Pr(>Chi)    
-<none>             536.53 550.53                      
-age            1   550.40 562.40 13.8702 0.0001959 ***
-training_load  1   544.20 556.20  7.6705 0.0056131 ** 
-prev_injuries  1   567.23 579.23 30.7049 3.004e-08 ***
-position       3   539.27 547.27  2.7412 0.4332629    
+injured ~ age_c + load_c + prev_injuries + bmi + position + age_c:load_c + 
+    load_c:prev_injuries
+                     Df Deviance    AIC     LRT  Pr(>Chi)    
+<none>                    518.94 538.94                      
+bmi                   1   519.02 537.02  0.0737 0.7860057    
+position              3   521.65 535.65  2.7055 0.4393013    
+age_c:load_c          1   533.44 551.44 14.4966 0.0001404 ***
+load_c:prev_injuries  1   522.72 540.72  3.7801 0.0518650 .  
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+[[3]]
 Single term deletions
 
 Model:
-injured ~ age + training_load + prev_injuries
-              Df Deviance    AIC     LRT  Pr(>Chi)    
-<none>             539.27 547.27                      
-age            1   552.80 558.80 13.5328 0.0002344 ***
-training_load  1   547.86 553.86  8.5907 0.0033788 ** 
-prev_injuries  1   570.75 576.75 31.4817 2.013e-08 ***
+injured ~ age_c + load_c + prev_injuries + position + age_c:load_c + 
+    load_c:prev_injuries
+                     Df Deviance    AIC     LRT  Pr(>Chi)    
+<none>                    519.02 537.02                      
+position              3   521.78 533.78  2.7615 0.4298694    
+age_c:load_c          1   533.81 549.81 14.7917 0.0001201 ***
+load_c:prev_injuries  1   522.76 538.76  3.7403 0.0531151 .  
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+[[4]]
+Single term deletions
+
+Model:
+injured ~ age_c + load_c + prev_injuries + age_c:load_c + load_c:prev_injuries
+                     Df Deviance    AIC     LRT  Pr(>Chi)    
+<none>                    521.78 533.78                      
+age_c:load_c          1   536.84 546.84 15.0608 0.0001041 ***
+load_c:prev_injuries  1   525.30 535.30  3.5201 0.0606272 .  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+[[5]]
+Single term deletions
+
+Model:
+injured ~ age_c + load_c + prev_injuries + age_c:load_c
+              Df Deviance    AIC    LRT  Pr(>Chi)    
+<none>             525.30 535.30                     
+prev_injuries  1   558.01 566.01 32.710  1.07e-08 ***
+age_c:load_c   1   539.27 547.27 13.973 0.0001855 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+AIC_additive    AIC_final 
+    547.2698     535.2969 
+
+Curved terms
+Single term additions
+
+Model:
+injured ~ age_c + load_c + prev_injuries + age_c:load_c
+                   Df Deviance    AIC     LRT Pr(>Chi)
+<none>                  525.30 535.30                 
+I(age_c^2)          1   525.09 537.09 0.20335   0.6520
+I(load_c^2)         1   524.75 536.75 0.54513   0.4603
+I(prev_injuries^2)  1   524.78 536.78 0.51720   0.4720
 
 Final model
 
 Call:
-glm(formula = injured ~ age + training_load + prev_injuries, 
+glm(formula = injured ~ age_c + load_c + prev_injuries + age_c:load_c, 
     family = binomial(), data = players)
 
 Coefficients:
               Estimate Std. Error z value Pr(>|z|)    
-(Intercept)   -5.78861    0.85889  -6.740 1.59e-11 ***
-age            0.10533    0.02908   3.622 0.000292 ***
-training_load  0.32005    0.11028   2.902 0.003705 ** 
-prev_injuries  0.51129    0.09112   5.611 2.01e-08 ***
+(Intercept)   -2.23835    0.16950 -13.206  < 2e-16 ***
+age_c          0.07370    0.03130   2.355 0.018530 *  
+load_c         0.21635    0.11620   1.862 0.062622 .  
+prev_injuries  0.52589    0.09198   5.717 1.08e-08 ***
+age_c:load_c   0.11131    0.03068   3.628 0.000285 ***
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
 (Dispersion parameter for binomial family taken to be 1)
 
     Null deviance: 594.71  on 619  degrees of freedom
-Residual deviance: 539.27  on 616  degrees of freedom
-AIC: 547.27
+Residual deviance: 525.30  on 615  degrees of freedom
+AIC: 535.3
 
 Number of Fisher Scoring iterations: 5
 
-                       OR        2.5 %     97.5 %
-(Intercept)   0.003062245 0.0005687839 0.01648665
-age           1.111075089 1.0495239939 1.17623595
-training_load 1.377202623 1.1095061442 1.70948766
-prev_injuries 1.667435393 1.3947209617 1.99347458
-     age    2.5 %   97.5 % 
-1.693234 1.273391 2.251502 
-  age training_load prev_injuries predicted_injury
-1  22             2             0       0.05565707
-2  30             4             2       0.41922073
+                              OR       low     high
+one load point, age 22 0.8890849 0.6482858 1.219326
+one load point, age 25 1.2415419 0.9886614 1.559104
+one load point, age 30 2.1659993 1.5393220 3.047805
+                                 OR       low      high
+five years of age, load 1 0.4749567 0.2298536 0.9814239
+five years of age, load 2 0.8286114 0.5183552 1.3245683
+five years of age, load 3 1.4455991 1.0637407 1.9645357
+five years of age, load 4 2.5219983 1.7146513 3.7094863
+five years of age, load 5 4.3998891 2.3668694 8.1791688
+      OR      low     high 
+1.691968 1.412844 2.026237 
+  age training_load prev_injuries          p        low      high
+1  22             2             0 0.08771140 0.05484033 0.1374206
+2  30             2             0 0.06643970 0.03587486 0.1198093
+3  22             4             0 0.07063146 0.04363369 0.1123710
+4  30             4             0 0.25031233 0.17998759 0.3368278
+5  30             4             2 0.48871129 0.38855890 0.5897783
 
 Calibration (10 groups)
    group  n observed  expected
-1      1 62        8  3.229588
-2      2 62        2  4.774585
-3      3 62        8  6.043223
-4      4 62        7  7.475187
-5      5 62        5  8.663776
-6      6 62       13 10.170981
-7      7 62        8 12.022179
-8      8 62       11 14.617583
-9      9 62       19 19.252359
-10    10 62       34 28.750539
+1      1 62        8  3.390524
+2      2 62        2  4.770234
+3      3 62        3  5.555091
+4      4 62        8  6.670591
+5      5 62       10  7.830712
+6      6 62       10  9.307448
+7      7 62        7 11.232843
+8      8 62       18 14.539383
+9      9 62       13 19.989978
+10    10 62       36 31.713198
         HL         df          p 
-17.2920763  8.0000000  0.0272074 
+18.5257462  8.0000000  0.0176124 
+      groups        HL          p
+ [1,]      5  1.406186 0.70408533
+ [2,]      6  1.905787 0.75308192
+ [3,]      7  5.202430 0.39167838
+ [4,]      8 10.127532 0.11938308
+ [5,]      9 13.190216 0.06760721
+ [6,]     10 18.525746 0.01761240
+ [7,]     11 13.830420 0.12848667
+ [8,]     12 11.753117 0.30191929
+ [9,]     13 11.551005 0.39832025
+[10,]     14 13.757434 0.31646560
+[11,]     15 17.356131 0.18353103
 
 Influence check
     player      Cooks
-238    238 0.02545548
-281    281 0.02545548
-546    546 0.02339957
-169    169 0.02314115
-101    101 0.02175863
-                     Full Without_top5
-(Intercept)   0.003062245  0.001013362
-age           1.111075089  1.138514122
-training_load 1.377202623  1.521763334
-prev_injuries 1.667435393  1.758601550
+169    169 0.03471152
+546    546 0.02588290
+508    508 0.02412013
+238    238 0.02399245
+281    281 0.02399245
+                      OR      low     high
+load_30_full    2.165999 1.539322 3.047805
+load_30_without 2.255136 1.588513 3.201509
+prev_full       1.691968 1.412844 2.026237
+prev_without    1.773375 1.473986 2.133573
+Single term deletions
+
+Model:
+injured ~ age_c + load_c + prev_injuries + age_c:load_c
+              Df Deviance    AIC    LRT  Pr(>Chi)    
+<none>             498.60 508.60                     
+prev_injuries  1   535.88 543.88 37.276 1.026e-09 ***
+age_c:load_c   1   509.62 517.62 11.020 0.0009012 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
 Club random intercept
 variance singular 
        0        1 
-  (Intercept)           age training_load prev_injuries 
-  0.003062251   1.111075044   1.377202460   1.667435156 
+                 fixed    mixed
+(Intercept)   0.106634 0.106634
+age_c         1.076489 1.076489
+load_c        1.241542 1.241542
+prev_injuries 1.691968 1.691968
+age_c:load_c  1.117736 1.117736
 Generalized linear mixed model fit by maximum likelihood (Adaptive Gauss-Hermite Quadrature, nAGQ = 15) ['glmerMod']
  Family: binomial  ( logit )
-Formula: injured ~ age + training_load + prev_injuries + (1 | team)
+Formula: injured ~ age_c * load_c + prev_injuries + (1 | team)
    Data: players
 
       AIC       BIC    logLik -2*log(L)  df.resid 
-    549.3     571.4    -269.6     539.3       615 
+    537.3     563.9    -262.6     525.3       614 
 
 Scaled residuals: 
     Min      1Q  Median      3Q     Max 
--1.4963 -0.4824 -0.3707 -0.2550  4.8340 
+-1.8102 -0.4670 -0.3406 -0.2618  5.7606 
 
 Random effects:
  Groups Name        Variance Std.Dev.
@@ -178,18 +251,20 @@ Number of obs: 620, groups:  team, 24
 
 Fixed effects:
               Estimate Std. Error z value Pr(>|z|)    
-(Intercept)   -5.78861    0.85889  -6.740 1.59e-11 ***
-age            0.10533    0.02908   3.622 0.000292 ***
-training_load  0.32005    0.11028   2.902 0.003705 ** 
-prev_injuries  0.51129    0.09112   5.611 2.01e-08 ***
+(Intercept)   -2.23835    0.16950 -13.206  < 2e-16 ***
+age_c          0.07370    0.03130   2.355 0.018530 *  
+load_c         0.21635    0.11620   1.862 0.062622 .  
+prev_injuries  0.52589    0.09198   5.717 1.08e-08 ***
+age_c:load_c   0.11131    0.03068   3.628 0.000285 ***
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
 Correlation of Fixed Effects:
-            (Intr) age    trnng_
-age         -0.880              
-training_ld -0.413 -0.029       
-prev_injurs -0.218  0.096  0.002
+            (Intr) age_c  load_c prv_nj
+age_c       -0.112                     
+load_c      -0.151 -0.184              
+prev_injurs -0.706  0.072 -0.035       
+age_c:lod_c -0.191 -0.193 -0.187  0.090
 optimizer (Nelder_Mead) convergence code: 0 (OK)
 boundary (singular) fit: see help('isSingular')
 
