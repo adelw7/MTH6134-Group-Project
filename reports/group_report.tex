@@ -108,7 +108,7 @@
 % no R names. Keep each to two or three lines.
 We analyse associations in one simulated season, not causal effects.
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \textbf{Injuries.} Each prior injury was associated with 67\% higher injury odds (95\% CI 39--99\%), adjusting for age and training load. Older age and higher training load were also associated with higher odds; BMI and position added no clear evidence.
+  \item \textbf{Injuries.} Each previous injury is associated with 69\% higher odds of injury (95\% CI 41 to 103\%). At age 30, each extra point of training load goes with about double the odds (odds ratio 2.17, 1.54 to 3.05). At age 22 there is no clear association.
   \item \textbf{Goals.} \todo{Tayyib: home against away, and opponent
     strength, as goal rate ratios with 95\% CIs, and that much of the
     evidence rests on a single 8--0 win. About 45 words.}
@@ -144,31 +144,30 @@ assess grouping by club or opponent.
 \section{Analysis 1: Player injury risk}
 \emph{Which player characteristics are associated with the probability of injury during the season?}
 
-\head{Exploration.} 115/620 players (18.5\%) were injured.
-Injury prevalence rose from 10.8\% (295 players, no prior injuries) to
-42.9\% (21 players, four prior injuries). Figure~\ref{fig:q1}(a) compares load
-bands; some cells contain only 2--7 players. The position test gives
-$\chi^2_3=4.38$, $p=0.223$. We exclude minutes because injury and exposure
-may both affect playing time.
+\head{Exploration.} Of 620 players, 115 (18.5\%) were injured. The proportion
+rose with previous injuries, from 10.8\% (none, 295 players) to 42.9\% (four, 21
+players). From loads 1--2 to 4--5 it rose from 8.1\% to 39.3\% at ages 28--36, but
+not at 17--22 (11.4\% and 9.6\%), suggesting an age by load interaction
+(Figure~\ref{fig:q1}a). Position showed no clear association ($\chi^2_3=4.38$, $p=0.223$). We exclude
+minutes, which injury may reduce.
 
-\head{Model.} The Bernoulli distribution suits a binary outcome and
-the logit link keeps probabilities between zero and one. The selected model is
+\head{Model.} For a yes or no outcome we use a Bernoulli model. Its logit
+link keeps $0<p_i<1$:
 \[
  Y_i\sim\mathrm{Bernoulli}(p_i),\quad
- \log\frac{p_i}{1-p_i}=\beta_0+\beta_1 A_i+\beta_2 T_i+\beta_3 P_i ,
+ \log\frac{p_i}{1-p_i}=\beta_0+\beta_1 A_i+\beta_2 T_i+\beta_3 P_i+\beta_4 A_iT_i ,
 \]
-where $A_i$ is age in years, $T_i$ training load (1--5), and $P_i$ prior
-injury count. Exponentiated slopes are adjusted odds ratios. We initially
-also included BMI, position (defenders as reference) and the load--prior
-injury interaction.
+where $A_i$ is age minus 25, $T_i$ training load minus 3 and $P_i$ the number of
+previous injuries. So $e^{\beta_3}$ is an odds ratio (OR) per previous injury, and
+the OR per load point, $e^{\beta_2+\beta_4A_i}$, depends on age.
 
-\head{Selection and fit.} Likelihood ratio tests ($H_0$: omitted coefficients
-are zero) removed the interaction, BMI and position sequentially
-(Table~\ref{tab:q1}). Ten-group Hosmer--Lemeshow ($\chi^2_8=17.29$,
-$p=0.027$) indicates imperfect calibration (Figure~\ref{fig:q1}b);
-ungrouped binary deviance is not a valid chi-squared fit test.
-Excluding five influential players raised age, load and prior-injury ORs
-from 1.11, 1.38, 1.67 to 1.14, 1.52, 1.76: all persist, but load is sensitive.
+\head{Selection and fit.} From all five characteristics and the pairwise
+interactions of age, load and previous injuries, likelihood ratio tests ($H_0$: the
+term's coefficients are zero) kept the age by load interaction (Table~\ref{tab:q1}).
+No squared term significantly improved fit (all $p>0.45$). Deviance cannot test fit for ungrouped binary data. A Hosmer--Lemeshow
+test with ten groups suggests some misfit ($\chi^2_8=18.53$, $p=0.018$;
+Figure~\ref{fig:q1}b), and the test was sensitive to the chosen number of groups.
+The interaction remains without the five most influential players ($p<0.001$; Figure~\ref{fig:q1}c).
 
 \begin{table}[h]
 \centering
@@ -178,35 +177,36 @@ from 1.11, 1.38, 1.67 to 1.14, 1.52, 1.76: all persist, but load is sensitive.
 \toprule
 Step & Term tested & LR statistic (df) & $p$-value & Decision \\
 \midrule
-1 & Load $\times$ prior injuries & 2.79 (1) & 0.095 & Remove \\
-2 & BMI                         & 0.30 (1) & 0.582 & Remove \\
-3 & Position                    & 2.74 (3) & 0.433 & Remove \\
-4 & Age                         & 13.53 (1) & $<0.001$ & Retain \\
-4 & Training load               & 8.59 (1) & 0.0034 & Retain \\
-4 & Prior injuries              & 31.48 (1) & $<0.001$ & Retain \\
+1 & Age $\times$ previous injuries  & 0.03 (1)  & 0.864    & Remove \\
+2 & BMI                             & 0.07 (1)  & 0.786    & Remove \\
+3 & Position                        & 2.76 (3)  & 0.430    & Remove \\
+4 & Load $\times$ previous injuries & 3.52 (1)  & 0.061    & Remove \\
+5 & Age $\times$ load               & 13.97 (1) & $<0.001$ & Keep \\
+5 & Previous injuries               & 32.71 (1) & $<0.001$ & Keep \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[h]
 \centering
-\graphfile{q1_three_panels.pdf}{Injury exploration, calibration and influence.}
-\caption{Injury proportions by prior injuries and load band (a); observed
-versus fitted fractions in ten groups of 62 players (b); Cook's distances,
-highlighting the five influential observations (c).}
+\graphfile{q1_three_panels.pdf}{Figure 1: run code/question1\_injuries.R to make it.}
+\caption{(a) Percentage injured by load and age (37 to 117 players per point).
+(b) Calibration in ten groups of 62. (c) Cook's distances, five largest marked.}
 \label{fig:q1}
 \end{figure}
 
-\head{Results and interpretation.} Adjusted odds ratios (95\% CIs):
-five more years of age 1.69 (1.27--2.25), one extra load point 1.38
-(1.11--1.71), one prior injury 1.67 (1.39--1.99). Fitted injury probabilities:
-5.6\% at age 22, load 2, no prior injuries; 41.9\% at age 30, load 4, two
-prior injuries. Goalkeepers have the highest raw rate (27.4\%), but position
-adds no clear evidence once the retained characteristics are allowed for.
+\head{Results and interpretation.} At the same age and load, each previous injury
+is associated with 69\% higher odds of injury (OR 1.69, 95\% CI 1.41--2.03). Each
+extra load point is associated with about double the odds at age 30 (OR 2.17,
+1.54--3.05), but shows no clear association at age 22 (0.89, 0.65--1.22). With no
+previous injuries, moving from load 2 to 4 takes the fitted probability from
+6.6\% (3.6--12.0) to 25.0\% (18.0--33.7) at age 30, but from 8.8\% (5.5--13.7) to 7.1\%
+(4.4--11.2) at age 22. Older players may recover more slowly, though these data
+cannot confirm it. Surprisingly, goalkeepers had the highest raw proportion (27.4\%),
+yet position was not needed, though 62 goalkeepers may be too few to tell.
 
-\head{Robustness.} A club random intercept had near-zero estimated variance
-and unchanged ORs. This is not proof of independence; imperfect calibration
-remains a limitation.
+\head{Robustness.} A random intercept for club had zero estimated variance and left
+every OR unchanged. The interaction rests on one season and needs checking on new data.
 
 % =====================================================================
 \section{Analysis 2: Goals scored by Ashford United}
@@ -440,7 +440,7 @@ complete code behind every number and figure in the report. The same files
 are in the shared workspace,
 \url{https://github.com/adelw7/MTH6134-Group-Project}. Each script runs
 from the repository root and reads the two CSV files there. Packages:
-lme4 and survival. Analysis 1 includes AI-assisted numerical checks, R code drafting and report editing; Adel subsequently ran the revised R analysis and verified the results. \todo{Group: confirm final AI disclosure and full names of all five members.}
+lme4 and survival. Analysis 1 includes AI-assisted numerical checks, R code drafting and report editing, including Andrew’s suggested age-by-load interaction; results were independently checked before incorporation. \todo{Group: confirm final AI disclosure and full names of all five members.}
 
 \subsection*{A.1 Exploratory figures (code/eda\_figures (3).R)}
 \rscript{eda_figures (3).R}
