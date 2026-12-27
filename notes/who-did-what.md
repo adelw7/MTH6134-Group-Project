@@ -67,4 +67,3 @@ Records each member's contribution.
 - Tested the other pairwise interactions and squared terms. None were needed.
 - Added checks on equal variance, the goalkeeper prediction intervals and the club variance.
 - Removed the estimates table and moved its numbers into the text to save space.
-- AI was used to draft and run the extra code, draft the wording and make these edits.
