@@ -17,7 +17,7 @@ age            1     20014 224495096 7949.8  0.0546    0.8154
 bmi            1     36360 224511442 7949.8  0.0991    0.7530    
 prev_injuries  1    140912 224615995 7950.1  0.3842    0.5356    
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 Single term deletions
 
 Model:
@@ -29,7 +29,7 @@ training_load  1  12934667 237429764 7982.5 35.3190 4.697e-09 ***
 bmi            1     37419 224532516 7947.9  0.1022    0.7493    
 prev_injuries  1    141911 224637007 7948.2  0.3875    0.5338    
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 Single term deletions
 
 Model:
@@ -40,7 +40,7 @@ position       3  73361885 297894401 8117.2 66.8711 < 2.2e-16 ***
 training_load  1  12899742 237432257 7980.5 35.2753 4.794e-09 ***
 prev_injuries  1    140862 224673378 7946.3  0.3852    0.5351    
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 Single term deletions
 
 Model:
@@ -50,7 +50,21 @@ minutes_played ~ position + training_load
 position       3  73287086 297960464 8115.3  66.870 < 2.2e-16 ***
 training_load  1  12784459 237457837 7978.6  34.995 5.488e-09 ***
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+               position:age                position:bmi 
+                      0.882                       0.489 
+     position:prev_injuries           training_load:age 
+                      0.956                       0.827 
+          training_load:bmi training_load:prev_injuries 
+                      0.125                       0.876 
+                    age:bmi           age:prev_injuries 
+                      0.098                       0.697 
+          bmi:prev_injuries          I(training_load^2) 
+                      0.130                       0.605 
+                   I(age^2)                    I(bmi^2) 
+                      0.117                       0.484 
+         I(prev_injuries^2) 
+                      0.258 
 Analysis of Variance Table
 
 Model 1: minutes_played ~ position + training_load
@@ -81,7 +95,7 @@ positionGK      578.47      87.42   6.617 7.99e-11 ***
 positionMID    -321.57      58.94  -5.456 7.06e-08 ***
 training_load   143.54      24.26   5.916 5.49e-09 ***
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 Residual standard error: 604.4 on 615 degrees of freedom
 Multiple R-squared:  0.2801,	Adjusted R-squared:  0.2754 
@@ -106,16 +120,51 @@ training_load    143.5   95.9  191.2
 10      FWD             5   2362
 11       GK             5   3562
 12      MID             5   2662
+   fit  lwr  upr
+1 1788 1641 1935
+2 3562 3394 3731
+   fit  lwr  upr
+1 2988 1786 4190
+2 3132 1933 4330
+3 3275 2079 4472
+4 3419 2222 4616
+5 3562 2363 4761
+
+	Two Sample t-test
+
+data:  minutes_played by injured
+t = -1.0772, df = 618, p-value = 0.2818
+alternative hypothesis: true difference in means between group 0 and group 1 is not equal to 0
+95 percent confidence interval:
+ -223.07049   65.03811
+sample estimates:
+mean in group 0 mean in group 1 
+       2525.610        2604.626 
+
 [1] 2.859244
 [1] 0.02772244
+DEF FWD  GK MID 
+577 618 522 643 
+Analysis of Variance Table
+
+Response: abs_dev
+                  Df   Sum Sq Mean Sq F value  Pr(>F)  
+players$position   3   863710  287903   2.334 0.07292 .
+Residuals        616 75985838  123354                  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
               estimate  2.5 % 97.5 %
 (Intercept)     2258.1 2090.6 2425.5
 positionFWD     -604.2 -732.8 -475.7
 positionGK       452.2  267.9  636.4
 positionMID     -311.1 -425.7 -196.5
 training_load    140.6   93.2  188.0
-  (Intercept)   positionFWD    positionGK   positionMID training_load 
-       2262.7        -625.2         640.6        -324.0         145.7 
+              estimate  2.5 % 97.5 %
+(Intercept)     2262.7 2091.5 2434.0
+positionFWD     -625.2 -757.3 -493.2
+positionGK       640.6  463.3  817.8
+positionMID     -324.0 -441.6 -206.5
+training_load    145.7   97.2  194.1
 Linear mixed model fit by REML ['lmerMod']
 Formula: minutes_played ~ position + training_load + (1 | team)
    Data: players
@@ -146,3 +195,6 @@ positionFWD -0.252
 positionGK  -0.148  0.297              
 positionMID -0.285  0.434  0.333       
 training_ld -0.861 -0.045 -0.084 -0.050
+[1] 0.02
+   LR     p 
+1.790 0.091 
