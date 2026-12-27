@@ -9,8 +9,8 @@
 #         outputs/graphs/q3_figure.pdf   (Figure 3 in the group report)
 #
 # Packages: lme4 for the club random intercept check
-#           (install.packages("lme4") once if needed), and survival for
-#           the censored regression check (survival ships with R).
+#           and survival for the censored regression check
+#           (install.packages(c("lme4", "survival")) once if needed).
 #
 # Every number in Section 4 of the report is printed by this script; the
 # comment beside each line gives the value quoted in the report.
@@ -47,6 +47,7 @@ table(players$position[at_max])        # 12 of them goalkeepers
 
 aggregate(minutes_played ~ position, data = players, FUN = mean)
 # GK 3335, DEF 2711, MID 2407, FWD 2108
+table(players$position)                # 62 GK, 216 DEF, 206 MID, 136 FWD
 tapply(players$minutes_played, players$position, sd)   # 541 to 657
 
 aggregate(minutes_played ~ training_load, data = players, FUN = mean)
@@ -60,6 +61,10 @@ table(players$position, players$training_load)   # load 1 groups are small
 round(cor(players[, c("minutes_played", "training_load", "age",
                       "bmi", "prev_injuries")])[, 1], 3)
 # training load 0.21, age, BMI and previous injuries all below 0.03
+
+# Average training load hardly differs by position, so the position and
+# training load associations can be told apart
+round(tapply(players$training_load, players$position, mean), 1)   # 3.1 to 3.4
 
 # Our week 2 model: age alone explains almost nothing
 m_age <- lm(minutes_played ~ age, data = players)
@@ -98,6 +103,20 @@ drop1(m_sel, test = "F")
 # step 5, position F(3, 615) = 66.87 and training load F(1, 615) = 34.99,
 # both p < 0.001, keep both. Selected model: position + training load.
 
+# Did we miss anything? Add each other pairwise interaction and each squared
+# term, one at a time, to the model with all five main effects (m1)
+extra_terms <- c("position:age", "position:bmi", "position:prev_injuries",
+                 "training_load:age", "training_load:bmi",
+                 "training_load:prev_injuries", "age:bmi",
+                 "age:prev_injuries", "bmi:prev_injuries",
+                 "I(training_load^2)", "I(age^2)", "I(bmi^2)",
+                 "I(prev_injuries^2)")
+extra_p <- sapply(extra_terms, function(term) {
+  bigger <- update(m1, as.formula(paste(". ~ . +", term)))
+  anova(m1, bigger)$`Pr(>F)`[2]
+})
+round(extra_p, 3)          # smallest is 0.098 (age by BMI), none needed
+
 # Is one linear trend in training load adequate?
 m_tlf <- lm(minutes_played ~ position + factor(training_load),
             data = players)
@@ -115,11 +134,19 @@ anova(m_sel, m_cells)      # F(15, 600) = 0.60, p = 0.874, no lack of fit
 summary(m_sel)             # R^2 0.280, residual SE 604 minutes
 sigma(m_sel) / 90          # residual SD is about 6.7 full matches
 
+# Equal variance across positions: residual SD in each position, and the
+# Brown-Forsythe test (ANOVA on absolute deviations from each position's
+# median residual). H0: the residual variance is the same in every position
+res <- residuals(m_sel)
+round(tapply(res, players$position, sd))   # 522 (GK) to 643 (MID)
+abs_dev <- abs(res - ave(res, players$position, FUN = median))
+anova(lm(abs_dev ~ players$position))      # F(3, 616) = 2.33, p = 0.073
+
 
 #### 5. Estimates and interpretation ####
 
 estimates <- round(cbind(estimate = coef(m_sel), confint(m_sel)), 1)
-estimates                  # Table 5 in the report
+estimates                  # quoted with their CIs in the report
 # training load +143.5 (95.9 to 191.2) minutes per point
 # GK +578.5 (406.8 to 750.2), MID -321.6 (-437.3 to -205.8),
 # FWD -621.7 (-751.8 to -491.7), all relative to defenders
@@ -133,6 +160,20 @@ new_players <- expand.grid(position = levels(players$position),
 new_players$fitted <- round(predict(m_sel, newdata = new_players))
 new_players                # forward on load 1: 1788, goalkeeper on 5: 3562
 
+# The same two expected values with 95% confidence intervals
+expected_ci <- round(predict(m_sel, interval = "confidence",
+                             newdata = data.frame(position = c("FWD", "GK"),
+                                                  training_load = c(1, 5))))
+expected_ci
+# forward on load 1: 1788 (1641 to 1935), goalkeeper on 5: 3562 (3394 to 3731)
+
+# For one goalkeeper the 95% prediction interval passes the 3960 maximum
+# at every training load, where the normal model fits least well
+gk_pred <- round(predict(m_sel, interval = "prediction",
+                         newdata = data.frame(position = "GK",
+                                              training_load = 1:5)))
+gk_pred
+
 # One player: a defender on training load 3
 predict(m_sel, newdata = data.frame(position = "DEF", training_load = 3),
         interval = "prediction")   # 2697, 95% interval 1507 to 3886
@@ -140,6 +181,8 @@ predict(m_sel, newdata = data.frame(position = "DEF", training_load = 3),
 # Players injured this season did not play fewer minutes
 aggregate(minutes_played ~ injured, data = players, FUN = mean)  # 2526, 2605
 t.test(minutes_played ~ injured, data = players, var.equal = TRUE)  # p = 0.28
+# R gives not injured minus injured: -79 (-223 to 65), so injured players
+# played 79 more minutes on average (95% CI -65 to 223)
 
 
 #### 6. Diagnostics ####
@@ -167,7 +210,9 @@ round(cbind(estimate = coef(m_below), confint(m_below)), 1)
 m_tobit <- survreg(Surv(minutes_played, minutes_played < max_minutes) ~
                      position + training_load,
                    data = players, dist = "gaussian")
-round(coef(m_tobit), 1)    # training load +145.7, GK +640.6
+tobit_ci <- round(cbind(estimate = coef(m_tobit), confint(m_tobit)), 1)
+tobit_ci
+# training load +145.7 (97.2 to 194.1), GK +640.6 (463.3 to 817.8)
 
 
 #### 8. Sensitivity: players are grouped within 24 clubs ####
@@ -177,6 +222,17 @@ m_club <- lmer(minutes_played ~ position + training_load + (1 | team),
 summary(m_club)            # club SD about 86, residual SD about 599
 round(cbind(lm = coef(m_sel), lmer = fixef(m_club)), 1)
 # every position and training load estimate moves by less than 3 minutes
+club_var <- as.data.frame(VarCorr(m_club))$vcov
+club_share <- round(club_var[1] / sum(club_var), 3)
+club_share                 # 0.020: clubs explain about 2%
+
+# LR test of the club variance (both models fitted by maximum likelihood).
+# The variance cannot be negative, so the p-value is half the usual one
+m_club_ml <- update(m_club, REML = FALSE)
+lr_club <- as.numeric(2 * (logLik(m_club_ml) - logLik(m_sel)))
+club_test <- c(LR = round(lr_club, 2),
+               p = round(0.5 * pchisq(lr_club, 1, lower.tail = FALSE), 3))
+club_test                  # LR 1.79, p = 0.091
 
 
 #### 9. Save results ####
@@ -184,12 +240,16 @@ round(cbind(lm = coef(m_sel), lmer = fixef(m_club)), 1)
 capture.output(
   anova(update(m0, . ~ . - position:training_load), m0),
   drop1(m1, test = "F"), drop1(m2, test = "F"), drop1(m3, test = "F"),
-  drop1(m_sel, test = "F"), anova(m_sel, m_tlf), anova(m_sel, m_cells),
-  summary(m_sel), estimates, new_players,
+  drop1(m_sel, test = "F"), round(extra_p, 3),
+  anova(m_sel, m_tlf), anova(m_sel, m_cells),
+  summary(m_sel), estimates, new_players, expected_ci, gk_pred,
+  t.test(minutes_played ~ injured, data = players, var.equal = TRUE),
   max(abs(std_res)), max(cooks),
+  round(tapply(res, players$position, sd)),
+  anova(lm(abs_dev ~ players$position)),
   round(cbind(estimate = coef(m_below), confint(m_below)), 1),
-  round(coef(m_tobit), 1),
-  summary(m_club),
+  tobit_ci,
+  summary(m_club), club_share, club_test,
   file = "outputs/model_results/q3_results.txt"
 )
 
