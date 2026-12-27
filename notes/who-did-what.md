@@ -60,3 +60,11 @@ Records each member's contribution.
 - Wrote Section 4 of the group report, the playing time finding in the executive summary, the data and choice of questions section and the limitations paragraph.
 - Set up the group report in LaTeX (`reports/group_report.tex` and `.pdf`) around the brief's structure and the Week 11 marking criteria, with sized placeholders and guidance for each member's section.
 - Recorded the Question 3 decisions and the report format in `notes/decision-notes.md`.
+
+**Revisions (Andrew, 27 December 2026):**
+- Added 95% confidence intervals to every Section 4 estimate that was missing one.
+- Corrected the goalkeeper difference to 578 minutes (578.47, previously given as 579).
+- Tested the other pairwise interactions and squared terms. None were needed.
+- Added checks on equal variance, the goalkeeper prediction intervals and the club variance.
+- Removed the estimates table and moved its numbers into the text to save space.
+- AI was used to draft and run the extra code, draft the wording and make these edits.
