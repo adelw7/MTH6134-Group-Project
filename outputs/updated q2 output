@@ -1,0 +1,1082 @@
+> ashford <- read.csv("ashford_matches.csv")
+> 
+> head(ashford)
+  home_away goals_scored goals_conceded opponent_rank
+1      Home            2              1             1
+2      Home            0              1             3
+3      Home            1              0             4
+4      Home            2              0             6
+5      Home            3              1            20
+6      Home            0              2             2
+> str(ashford)
+'data.frame':	46 obs. of  4 variables:
+ $ home_away     : chr  "Home" "Home" "Home" "Home" ...
+ $ goals_scored  : int  2 0 1 2 3 0 0 8 1 2 ...
+ $ goals_conceded: int  1 1 0 0 1 2 0 0 1 0 ...
+ $ opponent_rank : int  1 3 4 6 20 2 18 24 7 23 ...
+> summary(ashford)
+     home_away   goals_scored   goals_conceded   opponent_rank  
+ Length   :46   Min.   :0.000   Min.   :0.0000   Min.   : 1.00  
+ N.unique : 2   1st Qu.:0.000   1st Qu.:0.0000   1st Qu.: 6.25  
+ N.blank  : 0   Median :1.000   Median :1.0000   Median :13.00  
+ Min.nchar: 4   Mean   :1.304   Mean   :0.8261   Mean   :12.65  
+ Max.nchar: 4   3rd Qu.:2.000   3rd Qu.:1.0000   3rd Qu.:18.75  
+                Max.   :8.000   Max.   :3.0000   Max.   :24.00  
+> colSums(is.na(ashford))
+     home_away   goals_scored goals_conceded  opponent_rank 
+             0              0              0              0 
+> 
+> stopifnot(
++   nrow(ashford) == 46,
++   all(c("home_away", "goals_scored",
++         "opponent_rank") %in% names(ashford)),
++   !anyNA(ashford),
++   all(ashford$home_away %in% c("Home", "Away")),
++   all(ashford$goals_scored >= 0),
++   all(ashford$goals_scored == floor(ashford$goals_scored))
++ )
+> 
+> ashford$home_away <- factor(
++   ashford$home_away,
++   levels = c("Away", "Home")
++ )
+> 
+> ashford$home <- as.integer(ashford$home_away == "Home")
+> 
+> ashford$opponent <- factor(ashford$opponent_rank)
+> 
+> dir.create("outputs/graphs", recursive = TRUE,
++            showWarnings = FALSE)
+> 
+> dir.create("outputs/model_results", recursive = TRUE,
++            showWarnings = FALSE)
+> nrow(ashford)
+[1] 46
+> sum(ashford$goals_scored)
+[1] 60
+> mean(ashford$goals_scored)
+[1] 1.304348
+> var(ashford$goals_scored)
+[1] 1.994203
+> sd(ashford$goals_scored)
+[1] 1.412162
+> 
+> table(ashford$home_away)
+
+Away Home 
+  23   23 
+> table(ashford$goals_scored)
+
+ 0  1  2  3  8 
+14 15 11  5  1 
+> 
+> aggregate(
++   goals_scored ~ home_away,
++   data = ashford,
++   FUN = function(x) c(
++     n = length(x),
++     total = sum(x),
++     mean = mean(x),
++     variance = var(x)
++   )
++ )
+  home_away goals_scored.n goals_scored.total goals_scored.mean
+1      Away     23.0000000         20.0000000         0.8695652
+2      Home     23.0000000         40.0000000         1.7391304
+  goals_scored.variance
+1             0.7549407
+2             2.9288538
+> 
+> aggregate(
++   opponent_rank ~ home_away,
++   data = ashford,
++   FUN = mean
++ )
+  home_away opponent_rank
+1      Away      12.65217
+2      Home      12.65217
+> 
+> ashford[which.max(ashford$goals_scored), ]
+  home_away goals_scored goals_conceded opponent_rank home opponent
+8      Home            8              0            24    1       24
+> 
+> # Graph 1: Distribution of goals
+> 
+> png(
++   "outputs/graphs/q2_goal_distribution.png",
++   width = 1200,
++   height = 800,
++   res = 150
++ )
+> 
+> barplot(
++   table(factor(
++     ashford$goals_scored,
++     levels = 0:max(ashford$goals_scored)
++   )),
++   col = "steelblue",
++   xlab = "Goals scored",
++   ylab = "Number of matches",
++   main = "Distribution of Goals Scored"
++ )
+> 
+> dev.off()
+quartz_off_screen 
+                4 
+> # Exploratory analysis: goals by venue
+> 
+> png(
++   "outputs/graphs/q2_home_away.png",
++   width = 1200,
++   height = 800,
++   res = 150
++ )
+> 
+> boxplot(
++   goals_scored ~ home_away,
++   data = ashford,
++   col = c("lightblue", "salmon"),
++   xlab = "Match venue",
++   ylab = "Goals scored",
++   main = "Distribution of Goals by Match Venue"
++ )
+> 
+> set.seed(123)
+> 
+> stripchart(
++   goals_scored ~ home_away,
++   data = ashford,
++   vertical = TRUE,
++   method = "jitter",
++   add = TRUE,
++   pch = 19
++ )
+> 
+> dev.off()
+quartz_off_screen 
+                4 
+> # Intercept-only model
+> model0 <- glm(
++   goals_scored ~ 1,
++   family = poisson(link = "log"),
++   data = ashford
++ )
+> 
+> # Venue only
+> model_home <- glm(
++   goals_scored ~ home,
++   family = poisson(link = "log"),
++   data = ashford
++ )
+> 
+> # Opponent rank only
+> model_rank <- glm(
++   goals_scored ~ opponent_rank,
++   family = poisson(link = "log"),
++   data = ashford
++ )
+> 
+> # Additive model
+> model_both <- glm(
++   goals_scored ~ home + opponent_rank,
++   family = poisson(link = "log"),
++   data = ashford
++ )
+> 
+> # Interaction model
+> model_interaction <- glm(
++   goals_scored ~ home * opponent_rank,
++   family = poisson(link = "log"),
++   data = ashford
++ )
+> 
+> AIC(
++   model0,
++   model_home,
++   model_rank,
++   model_both,
++   model_interaction
++ )
+                  df      AIC
+model0             1 144.4917
+model_home         2 139.6957
+model_rank         2 138.2286
+model_both         3 133.4326
+model_interaction  4 135.0716
+> # Test the interaction
+> anova(
++   model_both,
++   model_interaction,
++   test = "Chisq"
++ )
+Analysis of Deviance Table
+
+Model 1: goals_scored ~ home + opponent_rank
+Model 2: goals_scored ~ home * opponent_rank
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)
+1        43     49.785                     
+2        42     49.423  1  0.36103   0.5479
+> 
+> # Test venue after adjusting for rank
+> anova(
++   model_rank,
++   model_both,
++   test = "Chisq"
++ )
+Analysis of Deviance Table
+
+Model 1: goals_scored ~ opponent_rank
+Model 2: goals_scored ~ home + opponent_rank
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)   
+1        44     56.580                        
+2        43     49.785  1    6.796 0.009136 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Test rank after adjusting for venue
+> anova(
++   model_home,
++   model_both,
++   test = "Chisq"
++ )
+Analysis of Deviance Table
+
+Model 1: goals_scored ~ home
+Model 2: goals_scored ~ home + opponent_rank
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)   
+1        44     58.048                        
+2        43     49.785  1   8.2631 0.004046 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> summary(model_both)
+
+Call:
+glm(formula = goals_scored ~ home + opponent_rank, family = poisson(link = "log"), 
+    data = ashford)
+
+Coefficients:
+              Estimate Std. Error z value Pr(>|z|)   
+(Intercept)   -0.89880    0.37052  -2.426  0.01528 * 
+home           0.69315    0.27386   2.531  0.01137 * 
+opponent_rank  0.05435    0.01939   2.802  0.00507 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for poisson family taken to be 1)
+
+    Null deviance: 64.844  on 45  degrees of freedom
+Residual deviance: 49.785  on 43  degrees of freedom
+AIC: 133.43
+
+Number of Fisher Scoring iterations: 5
+
+> 
+> rate_ratios <- function(model) {
++   b <- coef(model)
++   se <- sqrt(diag(vcov(model)))
++   
++   data.frame(
++     Variable = names(b),
++     Estimate = b,
++     SE = se,
++     Rate_Ratio = exp(b),
++     Lower_95 = exp(b - qnorm(0.975) * se),
++     Upper_95 = exp(b + qnorm(0.975) * se),
++     P_value = coef(summary(model))[, 4]
++   )
++ }
+> 
+> results <- rate_ratios(model_both)
+> 
+> print(results, digits = 5)
+                   Variable  Estimate       SE Rate_Ratio Lower_95 Upper_95  P_value
+(Intercept)     (Intercept) -0.898803 0.370521    0.40706  0.19691  0.84148 0.015276
+home                   home  0.693147 0.273861    2.00000  1.16928  3.42090 0.011373
+opponent_rank opponent_rank  0.054348 0.019394    1.05585  1.01647  1.09676 0.005075
+> 
+> write.csv(
++   results,
++   "outputs/model_results/q2_coefficients.csv",
++   row.names = FALSE
++ )
+> # Goodness of fit and dispersion
+> 
+> pearson_dispersion <- function(model) {
++   sum(residuals(model, type = "pearson")^2) /
++     df.residual(model)
++ }
+> 
+> pearson_dispersion(model_both)
+[1] 0.9904079
+> 
+> deviance(model_both)
+[1] 49.7845
+> 
+> df.residual(model_both)
+[1] 43
+> 
+> pchisq(
++   deviance(model_both),
++   df = df.residual(model_both),
++   lower.tail = FALSE
++ )
+[1] 0.221428
+> observed_zeros <- sum(ashford$goals_scored == 0)
+> 
+> expected_zeros <- sum(exp(-fitted(model_both)))
+> 
+> observed_zeros
+[1] 14
+> expected_zeros
+[1] 15.00306
+> 
+> set.seed(123)
+> 
+> simulated_goals <- simulate(
++   model_both,
++   nsim = 2000
++ )
+> 
+> simulated_zeros <- colSums(simulated_goals == 0)
+> 
+> quantile(
++   simulated_zeros,
++   probs = c(0.025, 0.975)
++ )
+ 2.5% 97.5% 
+    9    21 
+> # Graph 3: Simulated scoreless matches
+> 
+> png(
++   filename = "outputs/graphs/q2_zero_check.png",
++   width = 1200,
++   height = 800,
++   res = 150
++ )
+> 
+> hist(
++   simulated_zeros,
++   breaks = seq(
++     min(simulated_zeros) - 0.5,
++     max(simulated_zeros) + 0.5,
++     by = 1
++   ),
++   col = "lightblue",
++   main = "Simulated Scoreless Matches",
++   xlab = "Number of scoreless matches",
++   ylab = "Frequency"
++ )
+> 
+> abline(
++   v = observed_zeros,
++   col = "red",
++   lwd = 3
++ )
+> 
+> legend(
++   "topright",
++   legend = "Observed zeros",
++   col = "red",
++   lwd = 3,
++   bty = "n"
++ )
+> 
+> dev.off()
+quartz_off_screen 
+                4 
+> new_data <- expand.grid(
++   opponent_rank = seq(1, 24),
++   home = c(0, 1)
++ )
+> 
+> new_data$predicted_goals <- predict(
++   model_both,
++   newdata = new_data,
++   type = "response"
++ )
+> 
+> print(new_data)
+   opponent_rank home predicted_goals
+1              1    0       0.4297914
+2              2    0       0.4537961
+3              3    0       0.4791415
+4              4    0       0.5059024
+5              5    0       0.5341580
+6              6    0       0.5639918
+7              7    0       0.5954918
+8              8    0       0.6287511
+9              9    0       0.6638681
+10            10    0       0.7009464
+11            11    0       0.7400955
+12            12    0       0.7814313
+13            13    0       0.8250757
+14            14    0       0.8711578
+15            15    0       0.9198136
+16            16    0       0.9711869
+17            17    0       1.0254295
+18            18    0       1.0827017
+19            19    0       1.1431727
+20            20    0       1.2070210
+21            21    0       1.2744355
+22            22    0       1.3456151
+23            23    0       1.4207703
+24            24    0       1.5001230
+25             1    1       0.8595828
+26             2    1       0.9075922
+27             3    1       0.9582829
+28             4    1       1.0118048
+29             5    1       1.0683160
+30             6    1       1.1279835
+31             7    1       1.1909836
+32             8    1       1.2575022
+33             9    1       1.3277361
+34            10    1       1.4018927
+35            11    1       1.4801911
+36            12    1       1.5628626
+37            13    1       1.6501514
+38            14    1       1.7423155
+39            15    1       1.8396271
+40            16    1       1.9423738
+41            17    1       2.0508591
+42            18    1       2.1654035
+43            19    1       2.2863454
+44            20    1       2.4140421
+45            21    1       2.5488709
+46            22    1       2.6912302
+47            23    1       2.8415405
+48            24    1       3.0002460
+> 
+> # Predictions for strongest and weakest opponents
+> subset(new_data, opponent_rank %in% c(1, 24))
+   opponent_rank home predicted_goals
+1              1    0       0.4297914
+24            24    0       1.5001230
+25             1    1       0.8595828
+48            24    1       3.0002460
+> 
+> # Rate ratio across 23 league positions
+> exp(23 * coef(model_both)["opponent_rank"])
+opponent_rank 
+     3.490351 
+> 
+> # Standardised deviance residuals
+> standardised_residuals <- rstandard(
++   model_both,
++   type = "deviance"
++ )
+> 
+> # Cook's distance
+> cooks <- cooks.distance(model_both)
+> 
+> which.max(cooks)
+8 
+8 
+> max(cooks)
+[1] 0.6392552
+> 
+> ashford[which.max(cooks), ]
+  home_away goals_scored goals_conceded opponent_rank home opponent
+8      Home            8              0            24    1       24
+> draw_figure2 <- function() {
++   
++   old_par <- par(
++     mfrow = c(1, 3),
++     mar = c(4.5, 4.5, 3, 1)
++   )
++   
++   on.exit(par(old_par))
++   
++   # Panel A: Observed and fitted goals
++   plot(
++     ashford$opponent_rank,
++     ashford$goals_scored,
++     pch = ifelse(ashford$home == 1, 16, 1),
++     col = ifelse(
++       ashford$home == 1,
++       "firebrick", "steelblue"
++     ),
++     xlab = "Opponent league rank",
++     ylab = "Goals scored",
++     main = "(a) Observed and fitted"
++   )
++   
++   lines(
++     predicted_goals ~ opponent_rank,
++     data = subset(new_data, home == 0),
++     col = "steelblue",
++     lwd = 2
++   )
++   
++   lines(
++     predicted_goals ~ opponent_rank,
++     data = subset(new_data, home == 1),
++     col = "firebrick",
++     lwd = 2
++   )
++   
++   legend(
++     "topleft",
++     legend = c("Home", "Away"),
++     col = c("firebrick", "steelblue"),
++     pch = c(16, 1),
++     lty = 1,
++     bty = "n",
++     cex = 0.8
++   )
++   
++   # Panel B: Residual diagnostics
++   plot(
++     fitted(model_both),
++     standardised_residuals,
++     pch = 19,
++     col = "steelblue",
++     xlab = "Fitted expected goals",
++     ylab = "Standardised deviance residuals",
++     main = "(b) Residual diagnostics"
++   )
++   
++   abline(h = 0, col = "red", lty = 2)
++   
++   # Panel C: Influence diagnostics
++   plot(
++     seq_along(cooks),
++     cooks,
++     type = "h",
++     lwd = 2,
++     col = "steelblue",
++     ylim = c(0, max(cooks) * 1.2),
++     xlab = "Match observation",
++     ylab = "Cook's distance",
++     main = "(c) Influence diagnostics"
++   )
++   
++   abline(
++     h = 4 / nrow(ashford),
++     col = "red",
++     lty = 2
++   )
++   
++   points(
++     which.max(cooks),
++     max(cooks),
++     col = "red",
++     pch = 19
++   )
++   
++   text(
++     which.max(cooks),
++     max(cooks),
++     labels = paste("Match", which.max(cooks)),
++     pos = 3,
++     cex = 0.8
++   )
++ }
+> 
+> # Display the figure in RStudio
+> draw_figure2()
+> 
+> # Save a high-resolution copy
+> png(
++   "outputs/graphs/figure2_three_panels.png",
++   width = 2400,
++   height = 900,
++   res = 200
++ )
+> 
+> draw_figure2()
+> 
+> dev.off()
+quartz_off_screen 
+                4 
+> influential_match <- which.max(cooks)
+> 
+> ashford_sensitivity <- ashford[-influential_match, ]
+> 
+> model_sensitivity <- glm(
++   goals_scored ~ home + opponent_rank,
++   family = poisson(link = "log"),
++   data = ashford_sensitivity
++ )
+> 
+> summary(model_sensitivity)
+
+Call:
+glm(formula = goals_scored ~ home + opponent_rank, family = poisson(link = "log"), 
+    data = ashford_sensitivity)
+
+Coefficients:
+              Estimate Std. Error z value Pr(>|z|)  
+(Intercept)   -0.59124    0.37042  -1.596   0.1105  
+home           0.53387    0.28535   1.871   0.0614 .
+opponent_rank  0.03351    0.02068   1.620   0.1052  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for poisson family taken to be 1)
+
+    Null deviance: 48.420  on 44  degrees of freedom
+Residual deviance: 42.387  on 42  degrees of freedom
+AIC: 122.1
+
+Number of Fisher Scoring iterations: 5
+
+> 
+> rate_ratios(model_both)
+                   Variable    Estimate         SE Rate_Ratio  Lower_95  Upper_95
+(Intercept)     (Intercept) -0.89880321 0.37052137  0.4070565 0.1969094 0.8414786
+home                   home  0.69314718 0.27386094  2.0000000 1.1692817 3.4209037
+opponent_rank opponent_rank  0.05434793 0.01939448  1.0558519 1.0164696 1.0967600
+                  P_value
+(Intercept)   0.015275542
+home          0.011373176
+opponent_rank 0.005074965
+> rate_ratios(model_sensitivity)
+                   Variable    Estimate         SE Rate_Ratio  Lower_95 Upper_95
+(Intercept)     (Intercept) -0.59123771 0.37042214  0.5536416 0.2678705 1.144281
+home                   home  0.53387254 0.28535172  1.7055243 0.9749135 2.983663
+opponent_rank opponent_rank  0.03351179 0.02068178  1.0340796 0.9930008 1.076858
+                 P_value
+(Intercept)   0.11046229
+home          0.06135505
+opponent_rank 0.10515646
+> 
+> pearson_dispersion(model_sensitivity)
+[1] 0.7771968
+> 
+> comparison <- rbind(
++   transform(
++     rate_ratios(model_both),
++     Model = "Full dataset"
++   ),
++   transform(
++     rate_ratios(model_sensitivity),
++     Model = "Excluding influential match"
++   )
++ )
+> 
+> print(comparison)
+                    Variable    Estimate         SE Rate_Ratio  Lower_95  Upper_95
+(Intercept)      (Intercept) -0.89880321 0.37052137  0.4070565 0.1969094 0.8414786
+home                    home  0.69314718 0.27386094  2.0000000 1.1692817 3.4209037
+opponent_rank  opponent_rank  0.05434793 0.01939448  1.0558519 1.0164696 1.0967600
+(Intercept)1     (Intercept) -0.59123771 0.37042214  0.5536416 0.2678705 1.1442808
+home1                   home  0.53387254 0.28535172  1.7055243 0.9749135 2.9836627
+opponent_rank1 opponent_rank  0.03351179 0.02068178  1.0340796 0.9930008 1.0768578
+                   P_value                       Model
+(Intercept)    0.015275542                Full dataset
+home           0.011373176                Full dataset
+opponent_rank  0.005074965                Full dataset
+(Intercept)1   0.110462290 Excluding influential match
+home1          0.061355055 Excluding influential match
+opponent_rank1 0.105156463 Excluding influential match
+> 
+> write.csv(
++   comparison,
++   "outputs/model_results/q2_sensitivity.csv",
++   row.names = FALSE
++ )
+> plot_data <- subset(
++   comparison,
++   Variable != "(Intercept)"
++ )
+> 
+> draw_sensitivity <- function() {
++   
++   old_par <- par(mar = c(5, 12, 3, 2))
++   on.exit(par(old_par))
++   
++   y <- seq_len(nrow(plot_data))
++   
++   labels <- paste(
++     ifelse(
++       plot_data$Variable == "home",
++       "Home", "Rank"
++     ),
++     plot_data$Model,
++     sep = ": "
++   )
++   
++   plot(
++     plot_data$Rate_Ratio,
++     y,
++     log = "x",
++     xlim = range(
++       plot_data$Lower_95,
++       plot_data$Upper_95
++     ),
++     ylim = c(0.5, nrow(plot_data) + 0.5),
++     yaxt = "n",
++     pch = 19,
++     xlab = "Rate ratio (log scale)",
++     ylab = "",
++     main = "Sensitivity Analysis"
++   )
++   
++   axis(
++     2, at = y,
++     labels = labels,
++     las = 1,
++     cex.axis = 0.65
++   )
++   
++   segments(
++     plot_data$Lower_95,
++     y,
++     plot_data$Upper_95,
++     y,
++     lwd = 2
++   )
++   
++   abline(v = 1, col = "red", lty = 2)
++ }
+> 
+> draw_sensitivity()
+> 
+> png(
++   "outputs/graphs/q2_sensitivity.png",
++   width = 1600,
++   height = 900,
++   res = 150
++ )
+> 
+> draw_sensitivity()
+> 
+> dev.off()
+quartz_off_screen 
+                4 
+> 
+> library(MASS)
+> 
+> model_nb <- glm.nb(
++   goals_scored ~ home + opponent_rank,
++   data = ashford
++ )
+> 
+> summary(model_nb)
+
+Call:
+glm.nb(formula = goals_scored ~ home + opponent_rank, data = ashford, 
+    init.theta = 34.21710143, link = log)
+
+Coefficients:
+              Estimate Std. Error z value Pr(>|z|)   
+(Intercept)   -0.88722    0.37568  -2.362  0.01819 * 
+home           0.69069    0.27908   2.475  0.01333 * 
+opponent_rank  0.05363    0.01978   2.711  0.00671 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for Negative Binomial(34.2171) family taken to be 1)
+
+    Null deviance: 62.389  on 45  degrees of freedom
+Residual deviance: 48.027  on 43  degrees of freedom
+AIC: 135.37
+
+Number of Fisher Scoring iterations: 1
+
+
+              Theta:  34 
+          Std. Err.:  144 
+
+ 2 x log-likelihood:  -127.37 
+> 
+> rate_ratios(model_nb)
+                   Variable   Estimate         SE Rate_Ratio  Lower_95  Upper_95
+(Intercept)     (Intercept) -0.8872226 0.37567601  0.4117979 0.1972005 0.8599241
+home                   home  0.6906880 0.27908170  1.9950876 1.1545353 3.4475990
+opponent_rank opponent_rank  0.0536290 0.01978289  1.0550931 1.0149661 1.0968065
+                  P_value
+(Intercept)   0.018192846
+home          0.013328864
+opponent_rank 0.006710529
+> 
+> AIC(model_both, model_nb)
+           df      AIC
+model_both  3 133.4326
+model_nb    4 135.3704
+> 
+> # Negative binomial without influential match
+> model_nb_sensitivity <- try(
++   glm.nb(
++     goals_scored ~ home + opponent_rank,
++     data = ashford_sensitivity
++   ),
++   silent = TRUE
++ )
+Warning messages:
+1: In theta.ml(Y, mu, sum(w), w, limit = control$maxit, trace = control$trace >  :
+  iteration limit reached
+2: In theta.ml(Y, mu, sum(w), w, limit = control$maxit, trace = control$trace >  :
+  iteration limit reached
+> 
+> if (inherits(model_nb_sensitivity, "try-error")) {
++   print(model_nb_sensitivity)
++ } else {
++   print(summary(model_nb_sensitivity))
++   print(model_nb_sensitivity$converged)
++   print(AIC(model_sensitivity, model_nb_sensitivity))
++ }
+
+Call:
+glm.nb(formula = goals_scored ~ home + opponent_rank, data = ashford_sensitivity, 
+    init.theta = 24013.71648, link = log)
+
+Coefficients:
+              Estimate Std. Error z value Pr(>|z|)  
+(Intercept)   -0.59124    0.37043  -1.596   0.1105  
+home           0.53387    0.28536   1.871   0.0614 .
+opponent_rank  0.03351    0.02068   1.620   0.1052  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for Negative Binomial(24013.72) family taken to be 1)
+
+    Null deviance: 48.419  on 44  degrees of freedom
+Residual deviance: 42.385  on 42  degrees of freedom
+AIC: 124.1
+
+Number of Fisher Scoring iterations: 1
+
+
+              Theta:  24014 
+          Std. Err.:  517647 
+Warning while fitting theta: iteration limit reached 
+
+ 2 x log-likelihood:  -116.097 
+[1] TRUE
+                     df      AIC
+model_sensitivity     3 122.0967
+model_nb_sensitivity  4 124.0973
+> model_quadratic <- glm(
++   goals_scored ~ home + opponent_rank +
++     I(opponent_rank^2),
++   family = poisson(link = "log"),
++   data = ashford
++ )
+> 
+> summary(model_quadratic)
+
+Call:
+glm(formula = goals_scored ~ home + opponent_rank + I(opponent_rank^2), 
+    family = poisson(link = "log"), data = ashford)
+
+Coefficients:
+                    Estimate Std. Error z value Pr(>|z|)  
+(Intercept)        -0.205372   0.487541  -0.421   0.6736  
+home                0.693147   0.273861   2.531   0.0114 *
+opponent_rank      -0.093363   0.079603  -1.173   0.2409  
+I(opponent_rank^2)  0.005533   0.002936   1.884   0.0595 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for poisson family taken to be 1)
+
+    Null deviance: 64.844  on 45  degrees of freedom
+Residual deviance: 46.336  on 42  degrees of freedom
+AIC: 131.98
+
+Number of Fisher Scoring iterations: 5
+
+> 
+> anova(
++   model_both,
++   model_quadratic,
++   test = "Chisq"
++ )
+Analysis of Deviance Table
+
+Model 1: goals_scored ~ home + opponent_rank
+Model 2: goals_scored ~ home + opponent_rank + I(opponent_rank^2)
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)  
+1        43     49.785                       
+2        42     46.336  1   3.4488   0.0633 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> AIC(model_both, model_quadratic)
+                df      AIC
+model_both       3 133.4326
+model_quadratic  4 131.9838
+> 
+> # Repeat without influential observation
+> model_quadratic_sensitivity <- glm(
++   goals_scored ~ home + opponent_rank +
++     I(opponent_rank^2),
++   family = poisson(link = "log"),
++   data = ashford_sensitivity
++ )
+> 
+> anova(
++   model_sensitivity,
++   model_quadratic_sensitivity,
++   test = "Chisq"
++ )
+Analysis of Deviance Table
+
+Model 1: goals_scored ~ home + opponent_rank
+Model 2: goals_scored ~ home + opponent_rank + I(opponent_rank^2)
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)
+1        42     42.387                     
+2        41     41.840  1  0.54697   0.4596
+> library(lme4)
+> 
+> table(ashford$opponent)
+
+ 1  2  3  4  5  6  7  8 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 
+ 2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  2 
+> 
+> stopifnot(
++   all(table(ashford$opponent) == 2)
++ )
+> 
+> model_mixed <- glmer(
++   goals_scored ~ home + opponent_rank +
++     (1 | opponent),
++   family = poisson(link = "log"),
++   data = ashford
++ )
+> 
+> summary(model_mixed)
+Generalized linear mixed model fit by maximum likelihood (Laplace Approximation) [
+glmerMod]
+ Family: poisson  ( log )
+Formula: goals_scored ~ home + opponent_rank + (1 | opponent)
+   Data: ashford
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+    134.2     141.5     -63.1     126.2        42 
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-1.35876 -0.69198  0.06333  0.50112  1.67796 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ opponent (Intercept) 0.1136   0.3371  
+Number of obs: 46, groups:  opponent, 23
+
+Fixed effects:
+              Estimate Std. Error z value Pr(>|z|)  
+(Intercept)   -0.90418    0.39450  -2.292   0.0219 *
+home           0.69315    0.27386   2.531   0.0114 *
+opponent_rank  0.05064    0.02184   2.319   0.0204 *
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) home  
+home        -0.463       
+opponnt_rnk -0.785  0.000
+> 
+> exp(fixef(model_mixed))
+  (Intercept)          home opponent_rank 
+    0.4048717     2.0000094     1.0519478 
+> 
+> mixed_ci <- confint(
++   model_mixed,
++   parm = "beta_",
++   method = "Wald"
++ )
+> 
+> exp(mixed_ci)
+                  2.5 %    97.5 %
+(Intercept)   0.1868604 0.8772383
+home          1.1692861 3.4209228
+opponent_rank 1.0078698 1.0979534
+> 
+> VarCorr(model_mixed)
+ Groups   Name        Std.Dev.
+ opponent (Intercept) 0.33708 
+> 
+> isSingular(model_mixed)
+[1] FALSE
+> 
+> AIC(model_both, model_mixed)
+            df      AIC
+model_both   3 133.4326
+model_mixed  4 134.2255
+> model_comparison <- AIC(
++   model0,
++   model_home,
++   model_rank,
++   model_both,
++   model_interaction,
++   model_nb,
++   model_quadratic,
++   model_mixed
++ )
+> 
+> print(model_comparison)
+                  df      AIC
+model0             1 144.4917
+model_home         2 139.6957
+model_rank         2 138.2286
+model_both         3 133.4326
+model_interaction  4 135.0716
+model_nb           4 135.3704
+model_quadratic    4 131.9838
+model_mixed        4 134.2255
+> 
+> write.csv(
++   model_comparison,
++   "outputs/model_results/q2_model_comparison.csv",
++   row.names = TRUE
++ )
+> 
+> sessionInfo()
+R version 4.6.1 (2026-06-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS Tahoe 26.6
+
+Matrix products: default
+BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+time zone: Europe/London
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] lme4_2.1-0   Matrix_1.7-5 MASS_7.3-66  readr_2.2.0 
+
+loaded via a namespace (and not attached):
+ [1] crayon_1.5.3     vctrs_0.7.3      nlme_3.1-169     cli_3.6.6       
+ [5] rlang_1.3.0      reformulas_0.4.4 minqa_1.2.8      glue_1.8.1      
+ [9] bit_4.6.0        stats4_4.6.1     hms_1.1.4        grid_4.6.1      
+[13] tibble_3.3.1     tzdb_0.5.0       lifecycle_1.0.5  compiler_4.6.1  
+[17] Rcpp_1.1.2       pkgconfig_2.0.3  lattice_0.22-9   nloptr_2.2.1    
+[21] R6_2.6.1         tidyselect_1.2.1 Rdpack_2.6.6     splines_4.6.1   
+[25] vroom_1.7.1      pillar_1.11.1    parallel_4.6.1   rbibutils_2.4.1 
+[29] magrittr_2.0.5   tools_4.6.1      withr_3.0.3      bit64_4.8.6     
+[33] boot_1.3-32     
+> 
+> getwd()
+[1] "/Users/huda/Q2_test"
+> sum(data1$goals_scored)
+[1] 60
+> mean(data1$goals_scored)
+[1] 1.304348
+> var(data1$goals_scored)
+[1] 1.994203
+> 
+> aggregate(goals_scored ~ home_away,
++           data = data1,
++           FUN = mean)
+  home_away goals_scored
+1      Away    0.8695652
+2      Home    1.7391304
+> 
+> colSums(is.na(data1))
+     home_away   goals_scored goals_conceded  opponent_rank 
+             0              0              0              0 
+> setwd("~/Q2_test")
+> getwd()
+[1] "/Users/huda/Q2_test"
+> dim(read.csv("ashford_matches.csv"))
+[1] 46  4
+>
