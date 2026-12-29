@@ -292,3 +292,13 @@ The group report is written in LaTeX (`reports/group_report.tex`, compiled on Ov
 - The appendix reads the scripts straight from `code/`, so it always shows the code that produced the numbers.
 - Placeholder text for Analyses 1 and 2 is sized to the space available. Detailed guidance for each part, from the brief, the writing tips and the Week 11 marking workshop, is in comments in the `.tex` file.
 - Findings are stated once, in the executive summary and conclusions, not repeated at the end of each analysis.
+
+### Q1 — Additional checks, 29 December 2026
+
+- The positive training-load association has a pointwise 95% CI above 1 at ages 26–36 (at age 26: OR 1.39, 95% CI 1.11 to 1.74). At ages 22 and 25 the interval includes 1; the youngest ages 17–18 have an interval below 1, so it is the positive association in older players that we emphasise.
+- Keeping the load × previous-injuries interaction gives a slightly lower AIC (533.8 against 535.3). With it, the OR per load point at age 30 and no previous injuries is 1.79 (95% CI 1.20 to 2.65); the conclusion holds. We retained the simpler model using the pre-specified likelihood-ratio test (p = 0.061).
+- Adding seven other pairwise interactions with their main effects did not reduce AIC by one point or more (best: age × BMI, reduction of 0.51). This is an exploratory sensitivity check, not seven independent confirmatory tests.
+- Calibration is imperfect, particularly in the lowest fitted-risk group (8 injured, 3.4 expected; ten-group Hosmer–Lemeshow p = 0.018). Very low fitted risks should not be treated as reliable. The supplementary residual plot shows the two expected binary-outcome bands.
+- At age 30 with two previous injuries, fitted risk is 16.9% (9.9 to 27.5%) at load 2 and 48.9% (38.9 to 59.0%) at load 4.
+
+These checks and results are from the revised Q1 script and 29 December output. The principal estimates, sensitivity model and calibration were independently cross-checked against the group dataset with AI assistance. Adel's own final R run and review are still to be confirmed.
