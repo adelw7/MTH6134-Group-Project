@@ -265,6 +265,21 @@ Club random intercept: between club SD about 86 minutes, within club SD about 59
 
 Confirmed on 7 December 2026 by running `code/q3_minutes.R` in R 4.4.2. Every number matched the earlier independent cross check except the censored (Tobit) check, where R gives +145.7 for training load and +640.6 for goalkeepers (the cross check had +144.6 and +639.9). The table above, the script comments and the report now use the R values. `outputs/model_results/q3_results.txt` and `outputs/graphs/q3_figure.pdf` are the R outputs.
 
+### Checks Added on 27 and 29 December 2026
+
+- Every other pairwise interaction and squared term, added one at a time to the model with all five characteristics: none needed (all p > 0.09).
+- AIC agrees with the F tests: 9,707.8 for the selected model against 9,713.9 for the starting model.
+- Residual spread is similar in every position: SD 522 to 643 minutes, Brown-Forsythe test F(3, 616) = 2.33, p = 0.073.
+- For a goalkeeper, the 95% prediction interval passes the 3,960 minute maximum at every training load. The report gives this as a limitation.
+- Clubs explain about 2% of the variation: SD 86 minutes between clubs and 599 within, likelihood ratio 1.79, p = 0.091.
+- Players injured this season played 79 more minutes on average (95% CI -65 to 223).
+
+None of these checks changes the selected model.
+
+**Report changes:** The estimates table was removed and its numbers moved into the text. Section 4 was shortened to help the report fit four pages, so the Brown-Forsythe and club likelihood ratio results are recorded here and in the script instead. Figure 3 was redrawn with larger text and panels labelled (a) to (c).
+
+`code/q3_minutes.R` was run again on 29 December 2026 in R 4.3.3. It gave no errors and every earlier number was unchanged.
+
 
 ## Group Report Format
 
