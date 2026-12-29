@@ -51,6 +51,9 @@ position       3  73287086 297960464 8115.3  66.870 < 2.2e-16 ***
 training_load  1  12784459 237457837 7978.6  34.995 5.488e-09 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+      df      AIC
+m0    12 9713.895
+m_sel  6 9707.756
                position:age                position:bmi 
                       0.882                       0.489 
      position:prev_injuries           training_load:age 
@@ -129,6 +132,8 @@ training_load    143.5   95.9  191.2
 3 3275 2079 4472
 4 3419 2222 4616
 5 3562 2363 4761
+   fit  lwr  upr
+1 2697 1507 3886
 
 	Two Sample t-test
 
