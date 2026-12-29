@@ -1,20 +1,28 @@
 Data and exploration
-               team     position       age        minutes_played training_load   prev_injuries         bmi           injured      
- Dunmore Athletic: 28   DEF:216   Min.   :17.00   Min.   : 105   Min.   :1.000   Min.   :0.0000   Min.   :19.00   Min.   :0.0000  
- Ferndale City   : 28   FWD:136   1st Qu.:22.00   1st Qu.:2025   1st Qu.:3.000   1st Qu.:0.0000   1st Qu.:22.57   1st Qu.:0.0000  
- Norbury United  : 28   GK : 62   Median :25.00   Median :2544   Median :3.000   Median :1.0000   Median :23.60   Median :0.0000  
- Ulverton FC     : 28   MID:206   Mean   :25.06   Mean   :2540   Mean   :3.202   Mean   :0.9032   Mean   :23.52   Mean   :0.1855  
- Vale Wanderers  : 28             3rd Qu.:28.00   3rd Qu.:3058   3rd Qu.:4.000   3rd Qu.:1.0000   3rd Qu.:24.50   3rd Qu.:0.0000  
- Yorwick United  : 28             Max.   :36.00   Max.   :3960   Max.   :5.000   Max.   :4.0000   Max.   :27.90   Max.   :1.0000  
- (Other)         :452                                                                                                             
-  age_band   load_group     age_c              load_c       
- 17-22:160   1-2:153    Min.   :-8.00000   Min.   :-2.0000  
- 23-27:304   3  :239    1st Qu.:-3.00000   1st Qu.: 0.0000  
- 28-36:156   4-5:228    Median : 0.00000   Median : 0.0000  
-                        Mean   : 0.06452   Mean   : 0.2016  
-                        3rd Qu.: 3.00000   3rd Qu.: 1.0000  
-                        Max.   :11.00000   Max.   : 2.0000  
-                                                            
+               team     position       age        minutes_played
+ Dunmore Athletic: 28   DEF:216   Min.   :17.00   Min.   : 105  
+ Ferndale City   : 28   FWD:136   1st Qu.:22.00   1st Qu.:2025  
+ Norbury United  : 28   GK : 62   Median :25.00   Median :2544  
+ Ulverton FC     : 28   MID:206   Mean   :25.06   Mean   :2540  
+ Vale Wanderers  : 28             3rd Qu.:28.00   3rd Qu.:3058  
+ Yorwick United  : 28             Max.   :36.00   Max.   :3960  
+ (Other)         :452                                           
+ training_load   prev_injuries         bmi           injured        age_band  
+ Min.   :1.000   Min.   :0.0000   Min.   :19.00   Min.   :0.0000   17-22:160  
+ 1st Qu.:3.000   1st Qu.:0.0000   1st Qu.:22.57   1st Qu.:0.0000   23-27:304  
+ Median :3.000   Median :1.0000   Median :23.60   Median :0.0000   28-36:156  
+ Mean   :3.202   Mean   :0.9032   Mean   :23.52   Mean   :0.1855              
+ 3rd Qu.:4.000   3rd Qu.:1.0000   3rd Qu.:24.50   3rd Qu.:0.0000              
+ Max.   :5.000   Max.   :4.0000   Max.   :27.90   Max.   :1.0000              
+                                                                              
+ load_group     age_c              load_c       
+ 1-2:153    Min.   :-8.00000   Min.   :-2.0000  
+ 3  :239    1st Qu.:-3.00000   1st Qu.: 0.0000  
+ 4-5:228    Median : 0.00000   Median : 0.0000  
+            Mean   : 0.06452   Mean   : 0.2016  
+            3rd Qu.: 3.00000   3rd Qu.: 1.0000  
+            Max.   :11.00000   Max.   : 2.0000  
+                                                
 
   0   1 
 505 115 
@@ -61,7 +69,7 @@ age_c:load_c          1   533.39 553.39 14.4765 0.0001419 ***
 age_c:prev_injuries   1   518.94 538.94  0.0295 0.8636345    
 load_c:prev_injuries  1   522.44 542.44  3.5314 0.0602156 .  
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 [[2]]
 Single term deletions
@@ -76,7 +84,7 @@ position              3   521.65 535.65  2.7055 0.4393013
 age_c:load_c          1   533.44 551.44 14.4966 0.0001404 ***
 load_c:prev_injuries  1   522.72 540.72  3.7801 0.0518650 .  
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 [[3]]
 Single term deletions
@@ -90,7 +98,7 @@ position              3   521.78 533.78  2.7615 0.4298694
 age_c:load_c          1   533.81 549.81 14.7917 0.0001201 ***
 load_c:prev_injuries  1   522.76 538.76  3.7403 0.0531151 .  
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 [[4]]
 Single term deletions
@@ -102,7 +110,7 @@ injured ~ age_c + load_c + prev_injuries + age_c:load_c + load_c:prev_injuries
 age_c:load_c          1   536.84 546.84 15.0608 0.0001041 ***
 load_c:prev_injuries  1   525.30 535.30  3.5201 0.0606272 .  
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 [[5]]
 Single term deletions
@@ -114,7 +122,7 @@ injured ~ age_c + load_c + prev_injuries + age_c:load_c
 prev_injuries  1   558.01 566.01 32.710  1.07e-08 ***
 age_c:load_c   1   539.27 547.27 13.973 0.0001855 ***
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 AIC_additive    AIC_final 
     547.2698     535.2969 
@@ -144,7 +152,7 @@ load_c         0.21635    0.11620   1.862 0.062622 .
 prev_injuries  0.52589    0.09198   5.717 1.08e-08 ***
 age_c:load_c   0.11131    0.03068   3.628 0.000285 ***
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 (Dispersion parameter for binomial family taken to be 1)
 
@@ -172,6 +180,42 @@ five years of age, load 5 4.3998891 2.3668694 8.1791688
 3  22             4             0 0.07063146 0.04363369 0.1123710
 4  30             4             0 0.25031233 0.17998759 0.3368278
 5  30             4             2 0.48871129 0.38855890 0.5897783
+
+Extra checks
+          OR       low      high
+17 0.5096198 0.2883818 0.9005851
+18 0.5696206 0.3404732 0.9529902
+19 0.6366856 0.4014351 1.0097986
+20 0.7116467 0.4724296 1.0719925
+21 0.7954334 0.5544986 1.1410567
+22 0.8890849 0.6482858 1.2193263
+23 0.9937625 0.7535380 1.3105694
+24 1.1107645 0.8683685 1.4208228
+25 1.2415419 0.9886614 1.5591044
+26 1.3877165 1.1087465 1.7368778
+27 1.5511013 1.2239997 1.9656174
+28 1.7337223 1.3330893 2.2547574
+29 1.9378445 1.4374280 2.6124727
+30 2.1659993 1.5393220 3.0478048
+31 2.4210162 1.6408612 3.5720996
+32 2.7060579 1.7436522 4.1996617
+33 3.0246593 1.8488869 4.9481470
+34 3.3807718 1.9574669 5.8389840
+35 3.7788116 2.0701042 6.8979219
+36 4.2237152 2.1873910 8.1557301
+         AIC_final AIC_with_load_prev 
+          535.2969           533.7767 
+      OR      low     high 
+1.786180 1.202825 2.652456 
+             age_c*bmi         age_c*position             load_c*bmi 
+            -0.5062921              0.7476371              3.2772139 
+       load_c*position      prev_injuries*bmi prev_injuries*position 
+             8.3760990              3.7082193              6.8328415 
+          bmi*position 
+             9.3508888 
+          p        low      high
+1 0.1692536 0.09883594 0.2745565
+2 0.4887113 0.38855890 0.5897783
 
 Calibration (10 groups)
    group  n observed  expected
@@ -221,7 +265,7 @@ injured ~ age_c + load_c + prev_injuries + age_c:load_c
 prev_injuries  1   535.88 543.88 37.276 1.026e-09 ***
 age_c:load_c   1   509.62 517.62 11.020 0.0009012 ***
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 Club random intercept
 variance singular 
@@ -232,13 +276,14 @@ age_c         1.076489 1.076489
 load_c        1.241542 1.241542
 prev_injuries 1.691968 1.691968
 age_c:load_c  1.117736 1.117736
-Generalized linear mixed model fit by maximum likelihood (Adaptive Gauss-Hermite Quadrature, nAGQ = 15) ['glmerMod']
+Generalized linear mixed model fit by maximum likelihood (Adaptive
+  Gauss-Hermite Quadrature, nAGQ = 15) [glmerMod]
  Family: binomial  ( logit )
 Formula: injured ~ age_c * load_c + prev_injuries + (1 | team)
    Data: players
 
-      AIC       BIC    logLik -2*log(L)  df.resid 
-    537.3     563.9    -262.6     525.3       614 
+     AIC      BIC   logLik deviance df.resid 
+   537.3    563.9   -262.6    525.3      614 
 
 Scaled residuals: 
     Min      1Q  Median      3Q     Max 
@@ -257,7 +302,7 @@ load_c         0.21635    0.11620   1.862 0.062622 .
 prev_injuries  0.52589    0.09198   5.717 1.08e-08 ***
 age_c:load_c   0.11131    0.03068   3.628 0.000285 ***
 ---
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 Correlation of Fixed Effects:
             (Intr) age_c  load_c prv_nj
