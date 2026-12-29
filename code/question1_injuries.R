@@ -56,6 +56,25 @@ age5_or <- t(sapply(1:5, function(l) or_ci(c(0, 5, 0, 0, 5 * (l - 3)))))
 rownames(age5_or) <- paste("five years of age, load", 1:5)
 prev_or <- or_ci(c(0, 0, 0, 1, 0))
 
+# Extra numbers quoted in the report: the age at which the load interval first
+# excludes 1, the model that keeps load by previous injuries, the change in AIC
+# from every other pairwise interaction, and a player with two past injuries.
+load_or_by_age <- t(sapply(17:36, function(a) or_ci(c(0, 0, 1, 0, a - 25))))
+rownames(load_or_by_age) <- 17:36          # interval is above 1 from age 26
+
+keep_load_prev <- c(AIC_final = AIC(model_final), AIC_with_load_prev = AIC(m4))
+load_or_30_m4 <- or_ci(c(0, 0, 1, 0, 5, 0), m4)   # age 30, no previous injuries
+
+other <- c("age_c*bmi", "age_c*position", "load_c*bmi", "load_c*position",
+           "prev_injuries*bmi", "prev_injuries*position", "bmi*position")
+other_aic <- sapply(other, function(x)
+  AIC(update(model_final, as.formula(paste(". ~ . +", x)))) - AIC(model_final))
+
+two_prev <- data.frame(age_c = 5, load_c = c(-1, 1), prev_injuries = 2)
+lp2 <- predict(model_final, two_prev, se.fit = TRUE)
+two_prev_ci <- plogis(cbind(p = lp2$fit, low = lp2$fit - 1.96 * lp2$se.fit,
+                            high = lp2$fit + 1.96 * lp2$se.fit))
+
 # Fitted probabilities with 95% intervals (built on the log odds scale)
 profiles <- expand.grid(age = c(22, 30), training_load = c(2, 4), prev_injuries = 0)
 profiles <- rbind(profiles, data.frame(age = 30, training_load = 4, prev_injuries = 2))
@@ -127,6 +146,15 @@ plot(expected/ng, observed/ng, xlim = c(0, .6), ylim = c(0, .6),
 abline(0, 1, lty = 2)
 dev.off()
 
+# Supplementary Figure S1: two bands are expected for a yes or no outcome
+pdf("outputs/graphs/q1_residuals.pdf", width = 6.5, height = 3)
+par(mar = c(4, 4, 0.6, 0.6), las = 1)
+plot(p_hat, rstandard(model_final), col = ifelse(players$injured == 1, "#C06C37", "#365F91"),
+     xlab = "Fitted probability of injury", ylab = "Standardised deviance residual")
+abline(h = 0, lty = 2)
+legend("topright", c("Injured", "Not injured"), col = c("#C06C37", "#365F91"), pch = 1, bty = "n")
+dev.off()
+
 pdf("outputs/graphs/q1_three_panels.pdf", width = 8.2, height = 2.55)
 par(mfrow = c(1,3), mar = c(3.6,4,1.8,.6), mgp = c(2.4,.6,0),
     tcl = -.25, las = 1, cex = .92)
@@ -157,6 +185,7 @@ capture.output(
   cat("\nBackward elimination\n"), steps, additive_vs_final,
   cat("\nCurved terms\n"), curved,
   cat("\nFinal model\n"), summary(model_final), load_or, age5_or, prev_or, profiles,
+  cat("\nExtra checks\n"), load_or_by_age, keep_load_prev, load_or_30_m4, other_aic, two_prev_ci,
   cat("\nCalibration (10 groups)\n"), calibration,
   c(HL = HL, df = length(ng)-2, p = HL_p), HL_by_groups,
   cat("\nInfluence check\n"), data.frame(player = top5, Cooks = cooks[top5]),
