@@ -103,6 +103,9 @@ drop1(m_sel, test = "F")
 # step 5, position F(3, 615) = 66.87 and training load F(1, 615) = 34.99,
 # both p < 0.001, keep both. Selected model: position + training load.
 
+# AIC as a second check on the F tests (lower is better)
+AIC(m0, m_sel)             # starting model 9713.9, selected model 9707.8
+
 # Did we miss anything? Add each other pairwise interaction and each squared
 # term, one at a time, to the model with all five main effects (m1)
 extra_terms <- c("position:age", "position:bmi", "position:prev_injuries",
@@ -175,8 +178,10 @@ gk_pred <- round(predict(m_sel, interval = "prediction",
 gk_pred
 
 # One player: a defender on training load 3
-predict(m_sel, newdata = data.frame(position = "DEF", training_load = 3),
-        interval = "prediction")   # 2697, 95% interval 1507 to 3886
+def_pred <- round(predict(m_sel, interval = "prediction",
+                          newdata = data.frame(position = "DEF",
+                                               training_load = 3)))
+def_pred                   # 2697, 95% interval 1507 to 3886
 
 # Players injured this season did not play fewer minutes
 aggregate(minutes_played ~ injured, data = players, FUN = mean)  # 2526, 2605
@@ -240,9 +245,9 @@ club_test                  # LR 1.79, p = 0.091
 capture.output(
   anova(update(m0, . ~ . - position:training_load), m0),
   drop1(m1, test = "F"), drop1(m2, test = "F"), drop1(m3, test = "F"),
-  drop1(m_sel, test = "F"), round(extra_p, 3),
+  drop1(m_sel, test = "F"), AIC(m0, m_sel), round(extra_p, 3),
   anova(m_sel, m_tlf), anova(m_sel, m_cells),
-  summary(m_sel), estimates, new_players, expected_ci, gk_pred,
+  summary(m_sel), estimates, new_players, expected_ci, gk_pred, def_pred,
   t.test(minutes_played ~ injured, data = players, var.equal = TRUE),
   max(abs(std_res)), max(cooks),
   round(tapply(res, players$position, sd)),
@@ -263,14 +268,15 @@ pos_names <- c(DEF = "Defender", FWD = "Forward", GK = "Goalkeeper",
 cell_means <- aggregate(minutes_played ~ position + training_load,
                         data = players, FUN = mean)
 
-pdf("outputs/graphs/q3_figure.pdf", width = 8, height = 2.2)
-par(mfrow = c(1, 3), mar = c(4, 4, 2, 0.5), mgp = c(2.2, 0.7, 0))
+pdf("outputs/graphs/q3_figure.pdf", width = 8.2, height = 2.55)
+par(mfrow = c(1, 3), mar = c(3.6, 4, 1.8, 0.6), mgp = c(2.4, 0.6, 0),
+    tcl = -0.25, cex = 0.92)
 
 # (a) observed mean minutes in each position and training load group,
 #     with the fitted parallel lines from the selected model
-plot(NA, xlim = c(1, 6.5), ylim = c(1400, 3800), xaxt = "n",
-     xlab = "Training load (1 = low, 5 = high)", ylab = "Minutes played",
-     main = "Group means and fitted model")
+plot(NA, xlim = c(1, 8), ylim = c(1400, 3800), xaxt = "n",
+     xlab = "Training load", ylab = "Minutes played",
+     main = "(a) Means and model")
 axis(1, at = 1:5)
 for (p in levels(players$position)) {
   sub <- cell_means[cell_means$position == p, ]
@@ -288,11 +294,11 @@ plot(fitted(m_sel), std_res,
      pch = ifelse(at_max, 17, 1),
      col = ifelse(at_max, "#D62728", "grey40"),
      xlab = "Fitted minutes", ylab = "Standardised residual",
-     main = "Residuals against fitted")
+     main = "(b) Residuals")
 abline(h = 0, lty = 2)
 
 # (c) normal Q-Q plot of the standardised residuals
-qqnorm(std_res, pch = 1, col = "grey40", main = "Normal Q-Q plot",
+qqnorm(std_res, pch = 1, col = "grey40", main = "(c) Normal Q-Q",
        xlab = "Theoretical quantiles", ylab = "Standardised residual")
 qqline(std_res, lty = 2)
 
