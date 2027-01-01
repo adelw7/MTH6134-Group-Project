@@ -56,18 +56,22 @@ Records each member's contribution.
 ### Work Completed
 
 **Huda:**
-- Conducted exploratory analysis of goals scored by match venue and opponent rank.
-- Developed Poisson regression models, performed model selection and calculated rate ratios and 95% confidence intervals.
-- Completed model diagnostics, sensitivity analysis and robustness checks using alternative models.
-- Produced all five graph files, including the three-panel diagnostic figure and sensitivity analysis graph.
-- Developed and revised `code/q2_goals.R` with AI assistance, ran the complete script and verified the results.
+
+- Developed an independent R script with AI assistance to cross-check the Question 2 analysis.
+- Conducted exploratory analysis, model selection, diagnostics and sensitivity analysis.
+- Produced five graphs and shared the sensitivity graph and its code for the appendix.
+- Ran the script and confirmed that the main results matched Tayyib's analysis.
+
+**Tayyib:**
+
+- Developed the final R script used in the group report and Overleaf appendix.
 
 **Naz and Tayyib:**
-- Completed the final written section for Question 2 in the group report.
-- Explained the model selection process and justified the choice of the final Poisson regression model.
-- Interpreted the rate ratios, confidence intervals and statistical significance of the explanatory variables.
-- Discussed the model diagnostics, sensitivity analysis and limitations of the findings.
-- Presented the statistical results in the context of Ashford United and its football performance.
+
+- Completed the final written section for Question 2.
+- Justified the model selection and interpreted the statistical results.
+- Discussed the model diagnostics, sensitivity analysis and limitations.
+- Presented the findings in the context of Ashford United's performance.
 ## Question 3: Seasonal Playing Time and Report Template
 
 **Group member:** Andrew
